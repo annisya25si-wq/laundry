@@ -67,7 +67,6 @@
         .navbar .nav-link:hover {
             color: var(--pink-primary);
         }
-
         /* Split Hero Section (Latar Gambar Separuh Kanan) */
         .hero-section {
             position: relative;
@@ -132,7 +131,6 @@
                 padding: 50px 0 30px;
             }
         }
-
         .step-card, .service-card {
             border: 1px solid var(--pink-border);
             border-radius: 20px;
@@ -281,7 +279,6 @@
                         <a href="#layanan" class="btn btn-outline-pink">Lihat Harga Layanan</a>
                     </div>
                 </div>
-
                 <!-- Badge Melayang di Sisi Kanan Bawah (Desktop) -->
                 <div class="col-lg-6 d-none d-lg-block ps-lg-5">
                     <div class="hero-floating-badge d-flex align-items-center justify-content-between gap-3 mt-5">
@@ -294,12 +291,11 @@
                                 <small class="text-muted">Higienis, pakaian tidak tercampur & pewangi tahan lama</small>
                             </div>
                         </div>
-                        <span class="badge bg-pink-soft text-pink rounded-pill px-3 py-2">Buka 07.00–21.00</span>
+                        <span class="badge bg-pink-soft text-pink rounded-pill px-3 py-2">100% Higienis</span>
                     </div>
                 </div>
             </div>
         </div>
-
         <!-- Latar Belakang Gambar Separuh Layar Kanan -->
         <div class="hero-right-bg d-flex align-items-end p-3">
             <!-- Badge Melayang untuk Tampilan Mobile/Tablet -->
@@ -313,7 +309,7 @@
                         <small class="text-muted">Higienis & pewangi tahan lama</small>
                     </div>
                 </div>
-                <span class="badge bg-pink-soft text-pink rounded-pill px-3 py-2">07.00–21.00</span>
+                <span class="badge bg-pink-soft text-pink rounded-pill px-3 py-2">100% Higienis</span>
             </div>
         </div>
     </section>
@@ -460,7 +456,7 @@
         </div>
     </section>
 
-    <!-- Promo Voucher -->
+<!-- Promo Voucher -->
     <section id="promo" class="py-5 bg-pink-soft">
         <div class="container py-4">
             <div class="text-center mb-5">
@@ -470,19 +466,27 @@
             </div>
             <div class="row g-4 justify-content-center">
                 @forelse($vouchers as $voucher)
+                    @php
+                        $minBerat = $voucher->minimal_berat ?? $voucher->min_berat ?? 0;
+                    @endphp
                     <div class="col-md-6 col-lg-4">
                         <div class="voucher-card p-4 h-100 shadow-sm">
                             <div class="d-flex justify-content-between align-items-start mb-3">
                                 <span class="badge bg-white text-pink rounded-pill px-3 py-1 fw-bold">
-                                    Diskon {{ $voucher->tipe_diskon === 'persen' ? $voucher->nilai_diskon . '%' : 'Rp ' . number_format($voucher->nilai_diskon, 0, ',', '.') }}
+                                    Diskon {{ $voucher->tipe_diskon === 'persen' ? rtrim(rtrim($voucher->nilai_diskon, '0'), '.') . '%' : 'Rp ' . number_format($voucher->nilai_diskon, 0, ',', '.') }}
                                 </span>
                                 <i class="bi bi-ticket-perforated fs-3 opacity-75"></i>
                             </div>
                             <h5 class="fw-bold mb-1">{{ $voucher->nama_voucher }}</h5>
                             <p class="small opacity-75 mb-3">
-                                Min. transaksi Rp {{ number_format($voucher->minimal_transaksi ?? 0, 0, ',', '.') }}
-                                @if(!empty($voucher->berlaku_sampai))
-                                    • Berlaku s/d {{ \Carbon\Carbon::parse($voucher->berlaku_sampai)->format('d M Y') }}
+                                @if($minBerat > 0)
+                                    Min. cucian {{ rtrim(rtrim($minBerat, '0'), '.') }} kg
+                                @else
+                                    Tanpa minimal cucian
+                                @endif
+
+                                @if(!empty($voucher->tanggal_berakhir))
+                                    • Berlaku s/d {{ \Carbon\Carbon::parse($voucher->tanggal_berakhir)->format('d M Y') }}
                                 @endif
                             </p>
                             <div class="d-flex align-items-center justify-content-between pt-2 border-top border-white border-opacity-25">
@@ -500,13 +504,60 @@
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="py-4 border-top bg-white">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <span class="fw-bold text-pink"><i class="bi bi-stars"></i> Éclat Laundry</span>
-            <small class="text-muted">© {{ date('Y') }} Éclat Laundry — Sistem Pemesanan Laundry Online & Outlet.</small>
+    <!-- Footer Informasi Outlet & Kontak (Opsi 1: 2 Kolom Bersih) -->
+    <footer class="bg-white border-top pt-5 pb-4" style="border-color: var(--pink-border) !important;">
+        <div class="container">
+            <div class="row g-4 justify-content-between align-items-center">
+                <!-- Kolom Kiri: Brand & Jam Operasional -->
+                <div class="col-lg-5 col-md-6">
+                    <a href="#beranda" class="text-decoration-none d-inline-flex align-items-center gap-2 fs-4 fw-bold text-pink mb-3">
+                        <i class="bi bi-stars"></i> Éclat Laundry
+                    </a>
+                    <p class="text-muted small mb-3" style="line-height: 1.7;">
+                        Layanan laundry modern berbasis <em>online booking</em> dengan standar <strong>1 Mesin 1 Pelanggan</strong>. Antar cucian ke outlet tanpa antre, pantau progres secara <em>real-time</em>, dan ambil saat sudah rapi & wangi.
+                    </p>
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill small fw-semibold bg-pink-soft text-pink">
+                        <i class="bi bi-clock-fill"></i> Buka Setiap Hari: 07.00 – 21.00 WIB
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Lokasi Drop-off & Kontak Outlet -->
+                <div class="col-lg-5 col-md-6">
+                    <h6 class="fw-bold text-dark mb-3">Lokasi Drop-off & Kontak Outlet</h6>
+                    <div class="p-3 rounded-4" style="background-color: #FFF9FB; border: 1px solid var(--pink-border);">
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-pink-soft text-pink" style="width: 36px; height: 36px;">
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </div>
+                            <div>
+                                <span class="fw-semibold text-dark small d-block">Outlet Utama Éclat Laundry</span>
+                                <span class="text-muted small">Jl. Melati Indah No. 24, Kec. Sukajadi, Kota Pekanbaru (Samping Apotek Sehat)</span>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-pink-soft text-pink" style="width: 36px; height: 36px;">
+                                <i class="bi bi-whatsapp"></i>
+                            </div>
+                            <div>
+                                <span class="fw-semibold text-dark small d-block">WhatsApp Admin Outlet</span>
+                                <a href="https://wa.me/6281234567890" target="_blank" class="text-decoration-none small fw-semibold text-pink">
+                                    +62 812-3456-7890 (Chat Admin)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4" style="border-color: var(--pink-border);">
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+                <span>&copy; {{ date('Y') }} <strong>Éclat Laundry</strong>. All rights reserved.</span>
+                <span>Sistem Drop-off & Pick-up Mandiri</span>
+            </div>
         </div>
     </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

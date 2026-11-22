@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
 class DashboardController extends Controller
 {
@@ -256,13 +257,69 @@ class DashboardController extends Controller
         return back()->with('success', "Voucher {$kode} berhasil diklaim dan siap digunakan!");
     }
 
-    public function riwayat()
+   public function riwayat()
     {
-        $riwayats = Pesanan::where('user_id', Auth::id())
+        $riwayats = Pesanan::with(['detailPesanan.layanan', 'voucher', 'pembayaran'])
+            ->where('user_id', Auth::id())
             ->where('status_pesanan', 'selesai')
-            ->latest()
+            ->latest('updated_at')
             ->get();
 
         return view('pelanggan.riwayat', compact('riwayats'));
+    }
+
+    public function profil()
+    {
+        $user = Auth::user();
+        return view('pelanggan.profil', compact('user'));
+    }
+
+    public function updateProfil(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:50|unique:users,username,' . $user->id,
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'no_hp' => 'nullable|string|max:20',
+            'alamat' => 'nullable|string|max:500',
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'username.required' => 'Username wajib diisi.',
+            'username.unique' => 'Username sudah digunakan pengguna lain.',
+            'email.required' => 'Email wajib diisi.',
+            'email.unique' => 'Email sudah terdaftar pada akun lain.',
+        ]);
+
+        $user->update([
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+            'no_hp' => $request->no_hp,
+            'alamat' => $request->alamat,
+        ]);
+
+        return back()->with('success', 'Data profil berhasil diperbarui!');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required|current_password',
+            'password' => 'required|string|min:6|confirmed',
+        ], [
+            'current_password.required' => 'Masukkan password lama terlebih dahulu.',
+            'current_password.current_password' => 'Password lama tidak sesuai.',
+            'password.required' => 'Masukkan password baru.',
+            'password.min' => 'Password baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        Auth::user()->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return back()->with('success', 'Password akun berhasil diubah!');
     }
 }

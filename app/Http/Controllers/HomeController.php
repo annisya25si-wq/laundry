@@ -13,8 +13,9 @@ class HomeController extends Controller
         // Ambil semua layanan yang aktif
         $layanans = Layanan::where('status', 'aktif')->get();
 
-        // Ambil voucher yang aktif dan belum melewati tanggal berakhir
+        // Ambil 3 voucher khusus untuk ditampilkan di landing page
         $vouchers = Voucher::where('status', 'aktif')
+            ->whereIn('kode_voucher', ['LAUNDRYHEBAT', 'HEMAT5K', 'ECLATBARU'])
             ->get();
 
         return view('welcome', compact('layanans', 'vouchers'));

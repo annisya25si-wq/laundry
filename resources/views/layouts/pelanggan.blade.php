@@ -117,7 +117,6 @@
             ->get();
         $adaNotifBaru = $notifikasiPesanans->whereIn('status_pesanan', ['menunggu', 'diproses', 'dicuci', 'disetrika', 'selesai'])->count() > 0;
     @endphp
-
     <div class="d-flex">
         <!-- Sidebar Pelanggan -->
         <aside class="sidebar p-4 d-flex flex-column justify-content-between">
@@ -125,7 +124,6 @@
                 <a href="{{ route('home') }}" class="text-decoration-none d-flex align-items-center gap-2 fs-4 fw-bold text-pink mb-4">
                     <i class="bi bi-stars"></i> Éclat Laundry
                 </a>
-
                 <nav class="nav flex-column gap-1">
                     <a class="nav-link {{ request()->routeIs('pelanggan.dashboard') ? 'active' : '' }}" href="{{ route('pelanggan.dashboard') }}">
                         <i class="bi bi-grid-1x2-fill"></i> Dashboard
@@ -147,7 +145,6 @@
                     </a>
                 </nav>
             </div>
-
             <div class="pt-3 border-top" style="border-color: var(--pink-border) !important;">
                 <a href="{{ route('home') }}" class="nav-link mb-1">
                     <i class="bi bi-house-door"></i> Ke Beranda
@@ -160,11 +157,10 @@
                 </form>
             </div>
         </aside>
-
         <!-- Main Content Area -->
         <div class="flex-grow-1 d-flex flex-column">
             <!-- Top Header Bar -->
-           <header class="px-4 px-lg-5 pt-4 pb-2 d-flex justify-content-end align-items-center gap-3 position-relative" style="z-index: 1050;">
+            <header class="px-4 px-lg-5 pt-4 pb-2 d-flex justify-content-end align-items-center gap-3 position-relative" style="z-index: 1050;">
                 <!-- Dropdown Lonceng Notifikasi -->
                 <div class="dropdown">
                     <button class="btn-notif" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Notifikasi">
@@ -178,7 +174,6 @@
                             <span class="fw-bold small">Notifikasi Pesanan</span>
                             <span class="badge bg-pink-soft text-pink rounded-pill">{{ $notifikasiPesanans->count() }} Terbaru</span>
                         </div>
-
                         <div style="max-height: 280px; overflow-y: auto;">
                             @forelse($notifikasiPesanans as $notif)
                                 @php
@@ -200,7 +195,6 @@
                                         $link = route('pelanggan.riwayat');
                                     }
                                 @endphp
-
                                 <a href="{{ $link }}" class="text-decoration-none d-block p-2 rounded-3 mb-2 {{ $status !== 'selesai' ? 'bg-pink-soft' : 'bg-light' }}">
                                     <div class="d-flex align-items-start gap-2">
                                         <i class="bi {{ $ikon }} fs-5 mt-1"></i>
@@ -220,7 +214,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- Dropdown Profil Pelanggan -->
                 <div class="dropdown">
                     <button class="btn border-0 bg-white rounded-pill py-1 ps-3 pe-1 d-flex align-items-center gap-2"
@@ -231,10 +224,15 @@
                             {{ $inisial }}
                         </div>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-4 p-2 mt-2" style="min-width: 200px;">
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-4 p-2 mt-2" style="min-width: 210px;">
                         <li class="px-3 py-2 border-bottom mb-1">
                             <small class="text-muted d-block">Login sebagai</small>
                             <span class="fw-bold small">{{ $user->email }}</span>
+                        </li>
+                        <li>
+                            <a href="{{ route('pelanggan.profil') }}" class="dropdown-item rounded-3 py-2 small {{ request()->routeIs('pelanggan.profil') ? 'bg-pink-soft text-pink fw-semibold' : '' }}">
+                                <i class="bi bi-person-circle me-2 text-pink"></i>Profil Saya
+                            </a>
                         </li>
                         <li>
                             <form action="{{ route('logout') }}" method="POST">
@@ -247,14 +245,12 @@
                     </ul>
                 </div>
             </header>
-
             <!-- Konten Utama Halaman -->
             <main class="flex-grow-1 px-4 px-lg-5 pb-5 pt-2">
                 @yield('content')
             </main>
         </div>
     </div>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

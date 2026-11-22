@@ -44,4 +44,7 @@ Route::middleware(['auth', 'role:pelanggan'])->prefix('pelanggan')->name('pelang
     Route::get('/voucher', [PelangganDashboardController::class, 'voucher'])->name('voucher');
     Route::post('/voucher/klaim', [PelangganDashboardController::class, 'klaimVoucher'])->name('voucher.klaim');
     Route::get('/riwayat', [PelangganDashboardController::class, 'riwayat'])->name('riwayat');
+    Route::get('/profil', [PelangganDashboardController::class, 'profil'])->name('profil');
+    Route::put('/profil', [PelangganDashboardController::class, 'updateProfil'])->name('profil.update');
+    Route::put('/profil/password', [PelangganDashboardController::class, 'updatePassword'])->name('profil.password');
 });
