@@ -6,6 +6,11 @@ use App\Http\Controllers\Pelanggan\DashboardController as PelangganDashboardCont
 use App\Http\Controllers\Admin\PesananController as AdminPesananController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\LayananController as AdminLayananController;
+use App\Http\Controllers\Admin\VoucherController as AdminVoucherController;
+use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
+use App\Http\Controllers\Admin\PelangganController as AdminPelangganController;
+use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 
 // Halaman Utama (Guest)
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -31,6 +36,20 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/pembayaran', [AdminDashboardController::class, 'index'])->name('pembayaran.index');
     Route::get('/pelanggan', [AdminDashboardController::class, 'index'])->name('pelanggan.index');
     Route::get('/laporan', [AdminDashboardController::class, 'index'])->name('laporan.index');
+    Route::get('/layanan', [AdminLayananController::class, 'index'])->name('layanan.index');
+    Route::post('/layanan', [AdminLayananController::class, 'store'])->name('layanan.store');
+    Route::put('/layanan/{id}', [AdminLayananController::class, 'update'])->name('layanan.update');
+    Route::delete('/layanan/{id}', [AdminLayananController::class, 'destroy'])->name('layanan.destroy');
+    Route::get('/voucher', [AdminVoucherController::class, 'index'])->name('voucher.index');
+    Route::post('/voucher', [AdminVoucherController::class, 'store'])->name('voucher.store');
+    Route::put('/voucher/{id}', [AdminVoucherController::class, 'update'])->name('voucher.update');
+    Route::delete('/voucher/{id}', [AdminVoucherController::class, 'destroy'])->name('voucher.destroy');
+    Route::get('/pembayaran', [AdminPembayaranController::class, 'index'])->name('pembayaran.index');
+    Route::patch('/pembayaran/{id}/status', [AdminPembayaranController::class, 'updateStatus'])->name('pembayaran.updateStatus');
+    Route::get('/pelanggan', [AdminPelangganController::class, 'index'])->name('pelanggan.index');
+    Route::patch('/pelanggan/{id}/status', [AdminPelangganController::class, 'toggleStatus'])->name('pelanggan.toggleStatus');
+    Route::delete('/pelanggan/{id}', [AdminPelangganController::class, 'destroy'])->name('pelanggan.destroy');
+    Route::get('/laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
 });
 
 // Route Khusus Pelanggan
