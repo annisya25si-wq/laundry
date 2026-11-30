@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
+use App\Models\DetailPesanan;
 use Illuminate\Http\Request;
 
 class PesananController extends Controller
@@ -56,12 +57,81 @@ class PesananController extends Controller
         return back()->with('success', "Status pesanan {$pesanan->kode_pesanan} berhasil diperbarui menjadi " . ucfirst($request->status_pesanan) . ".");
     }
 
+    public function updateBerat(Request $request, $id)
+    {
+        $request->validate([
+            'berat'   => 'required|array',
+            'berat.*' => 'required|numeric|min:0.1',
+        ]);
+
+        $pesanan = Pesanan::with(['detailPesanan.layanan', 'voucher', 'pembayaran'])->findOrFail($id);
+
+        $totalSubtotal = 0;
+        $totalBerat    = 0;
+
+        // 1. Hitung ulang berat & subtotal per item layanan
+        foreach ($request->berat as $detailId => $beratBaru) {
+            $detail = DetailPesanan::where('pesanan_id', $pesanan->id)->find($detailId);
+            if ($detail && $detail->layanan) {
+                $hargaSatuan  = $detail->layanan->harga ?? $detail->layanan->harga_per_kg ?? 0;
+                $subtotalItem = $beratBaru * $hargaSatuan;
+
+                $detail->update([
+                    'berat'    => $beratBaru,
+                    'subtotal' => $subtotalItem,
+                ]);
+
+                $totalSubtotal += $subtotalItem;
+                $totalBerat    += $beratBaru;
+            }
+        }
+
+        // 2. Cek ulang kriteria voucher berdasarkan total berat baru (voucher_id tetap disimpan)
+        $diskonBaru  = 0;
+        $pesanStatus = "Berat timbangan pesanan {$pesanan->kode_pesanan} berhasil diperbarui ({$totalBerat} kg).";
+
+        if ($pesanan->voucher) {
+            $voucher = $pesanan->voucher;
+
+            if ($totalBerat >= $voucher->min_berat) {
+                // Memenuhi syarat berat minimum -> hitung diskon
+                if ($voucher->tipe_diskon === 'persen') {
+                    $diskonBaru = ($totalSubtotal * $voucher->nilai_diskon) / 100;
+                } else {
+                    $diskonBaru = min($voucher->nilai_diskon, $totalSubtotal);
+                }
+                $pesanStatus .= " Voucher {$voucher->kode_voucher} aktif (Min. {$voucher->min_berat} kg).";
+            } else {
+                // Tidak memenuhi syarat berat minimum -> diskon dinolkan sementara
+                $diskonBaru = 0;
+                $pesanStatus .= " Voucher {$voucher->kode_voucher} tidak berlaku sementara karena berat ({$totalBerat} kg) kurang dari minimal ({$voucher->min_berat} kg).";
+            }
+        }
+
+        $totalAkhir = max(0, $totalSubtotal - $diskonBaru);
+
+        // 3. Simpan perubahan ke tabel pesanan
+        $pesanan->update([
+            'diskon'      => $diskonBaru,
+            'total_harga' => $totalAkhir,
+        ]);
+
+        // 4. Sinkronkan jumlah tagihan di tabel pembayaran jika datanya ada
+        if ($pesanan->pembayaran) {
+            $pesanan->pembayaran->update([
+                'jumlah_bayar' => $totalAkhir,
+            ]);
+        }
+
+        return back()->with('success', $pesanStatus);
+    }
+
     public function destroy($id)
     {
         $pesanan = Pesanan::findOrFail($id);
-        $kode = $pesanan->kode_pesanan;
         $pesanan->delete();
 
-        return back()->with('success', "Pesanan {$kode} berhasil dihapus.");
+        return redirect()->route('admin.pesanan.index')
+            ->with('success', 'Pesanan berhasil dihapus.');
     }
 }

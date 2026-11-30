@@ -50,6 +50,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/pelanggan/{id}/status', [AdminPelangganController::class, 'toggleStatus'])->name('pelanggan.toggleStatus');
     Route::delete('/pelanggan/{id}', [AdminPelangganController::class, 'destroy'])->name('pelanggan.destroy');
     Route::get('/laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
+    Route::delete('/pesanan/{id}', [AdminPesananController::class, 'destroy'])->name('pesanan.destroy');
+    Route::patch('/pesanan/{id}/berat', [AdminPesananController::class, 'updateBerat'])->name('pesanan.updateBerat');
 });
 
 // Route Khusus Pelanggan

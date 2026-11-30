@@ -16,8 +16,8 @@
         <div class="row g-3 align-items-center justify-content-between">
             <div class="col-12 col-lg-8">
                 <div class="d-flex flex-wrap gap-2">
-                 <a href="{{ route('admin.pesanan.index') }}"
-                    class="btn btn-sm rounded-pill px-3 {{ !$status ? 'btn-danger fw-semibold' : 'btn-outline-secondary' }}">
+                    <a href="{{ route('admin.pesanan.index') }}"
+                       class="btn btn-sm rounded-pill px-3 {{ !$status ? 'btn-danger fw-semibold' : 'btn-outline-secondary' }}">
                         Semua <span class="badge bg-white text-dark ms-1">{{ $counts['semua'] }}</span>
                     </a>
                     <a href="{{ route('admin.pesanan.index', ['status' => 'menunggu']) }}"
@@ -67,7 +67,7 @@
                         <th class="py-3">Tanggal</th>
                         <th class="py-3">Total Harga</th>
                         <th class="py-3">Status Cucian</th>
-                        <th class="pe-4 py-3 text-end">Aksi</th>
+                        <th class="pe-4 py-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -105,10 +105,10 @@
                                         </select>
                                     </form>
                                 </td>
-                                <td class="pe-4 text-end">
+                                <td class="pe-4 text-center">
                                     <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 me-1"
                                             data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
-                                        <i class="bi bi-eye"></i> Detail
+                                        <i class="bi bi-eye"></i> Detail / Timbang
                                     </button>
 
                                     <form action="{{ route('admin.pesanan.destroy', $item->id) }}" method="POST" class="d-inline"
@@ -121,87 +121,6 @@
                                     </form>
                                 </td>
                             </tr>
-
-                            <!-- Modal Detail Pesanan -->
-                            <div class="modal fade" id="detailModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
-                                <div class="modal-dialog modal-lg modal-dialog-centered">
-                                    <div class="modal-content border-0 rounded-4">
-                                        <div class="modal-header text-white rounded-top-4" style="background-color: #1e2235;">
-                                            <h5 class="modal-title text-white">Detail Pesanan: {{ $item->kode_pesanan }}</h5>
-                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                                        </div>
-                                        <div class="modal-body p-4">
-                                            <div class="row mb-3">
-                                                <div class="col-md-6">
-                                                    <p class="mb-1 text-muted small">Nama Pelanggan</p>
-                                                    <p class="fw-bold">{{ $item->user->name ?? '-' }}</p>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <p class="mb-1 text-muted small">Catatan Pelanggan</p>
-                                                    <p class="fw-semibold">{{ $item->catatan ?: 'Tidak ada catatan' }}</p>
-                                                </div>
-                                            </div>
-
-                                            <h6 class="fw-bold mb-2">Rincian Layanan</h6>
-                                            <div class="table-responsive mb-3">
-                                                <table class="table table-sm table-bordered">
-                                                    <thead class="table-light">
-                                                        <tr>
-                                                            <th>Layanan</th>
-                                                            <th class="text-center">Berat / Jumlah</th>
-                                                            <th class="text-end">Subtotal</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        @if($item->detailPesanan->count() > 0)
-                                                            @foreach($item->detailPesanan as $detail)
-                                                                <tr>
-                                                                    <td>{{ $detail->layanan->nama_layanan ?? 'Layanan' }}</td>
-                                                                    <td class="text-center">{{ $detail->berat }} kg</td>
-                                                                    <td class="text-end">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
-                                                                </tr>
-                                                            @endforeach
-                                                        @else
-                                                            <tr>
-                                                                <td colspan="3" class="text-center text-muted">Belum ada rincian item layanan.</td>
-                                                            </tr>
-                                                        @endif
-                                                    </tbody>
-                                                    <tfoot>
-                                                        <tr>
-                                                            <th colspan="2" class="text-end">Subtotal</th>
-                                                            <th class="text-end">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</th>
-                                                        </tr>
-                                                        <tr>
-                                                            <th colspan="2" class="text-end">Diskon {{ $item->voucher ? '(' . $item->voucher->kode_voucher . ')' : '' }}</th>
-                                                            <th class="text-end text-success">- Rp {{ number_format($item->diskon, 0, ',', '.') }}</th>
-                                                        </tr>
-                                                        <tr>
-                                                            <th colspan="2" class="text-end">Total Akhir</th>
-                                                            <th class="text-end" style="color: #e83e8c;">Rp {{ number_format($item->total_harga, 0, ',', '.') }}</th>
-                                                        </tr>
-                                                    </tfoot>
-                                                </table>
-                                            </div>
-
-                                            @if(!empty($item->foto_cucian) && is_array($item->foto_cucian))
-                                                <h6 class="fw-bold mb-2">Foto Cucian</h6>
-                                                <div class="d-flex flex-wrap gap-2">
-                                                    @foreach($item->foto_cucian as $foto)
-                                                        <a href="{{ asset('storage/' . $foto) }}" target="_blank">
-                                                            <img src="{{ asset('storage/' . $foto) }}" alt="Foto Cucian"
-                                                                 class="rounded-3 border" style="width: 100px; height: 100px; object-fit: cover;">
-                                                        </a>
-                                                    @endforeach
-                                                </div>
-                                            @endif
-                                        </div>
-                                        <div class="modal-footer border-0">
-                                            <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
                         @endforeach
                     @else
                         <tr>
@@ -221,4 +140,130 @@
         </div>
     @endif
 </div>
+
+<!-- Modal Detail & Timbang Ulang Pesanan -->
+@foreach($pesanans as $item)
+    @php
+        $subtotalAsli = $item->detailPesanan->sum('subtotal');
+        $totalBerat   = $item->detailPesanan->sum('berat');
+    @endphp
+    <div class="modal fade" id="detailModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header text-white rounded-top-4" style="background-color: #1e2235;">
+                    <h5 class="modal-title text-white">Detail & Timbang Ulang: {{ $item->kode_pesanan }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form action="{{ route('admin.pesanan.updateBerat', $item->id) }}" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <div class="modal-body p-4">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Nama Pelanggan</p>
+                                <p class="fw-bold mb-0">{{ $item->user->name ?? '-' }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted small">Catatan Pelanggan</p>
+                                <p class="fw-semibold mb-0">{{ $item->catatan ?: 'Tidak ada catatan' }}</p>
+                            </div>
+                        </div>
+
+                        @if($item->voucher)
+                            @if($totalBerat >= $item->voucher->min_berat)
+                                <div class="alert alert-success border-0 rounded-3 py-2 px-3 small mb-3">
+                                    <i class="bi bi-ticket-perforated-fill me-1"></i>
+                                    Voucher <strong>{{ $item->voucher->kode_voucher }}</strong> <strong>AKTIF</strong>
+                                    (Min. berat: <strong>{{ $item->voucher->min_berat }} kg</strong>, Berat saat ini: <strong>{{ $totalBerat }} kg</strong>)
+                                </div>
+                            @else
+                                <div class="alert alert-warning border-0 rounded-3 py-2 px-3 small mb-3">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    Voucher <strong>{{ $item->voucher->kode_voucher }}</strong> <strong>TIDAK BERLAKU</strong> karena berat saat ini (<strong>{{ $totalBerat }} kg</strong>) kurang dari syarat minimal (<strong>{{ $item->voucher->min_berat }} kg</strong>).
+                                </div>
+                            @endif
+                        @endif
+
+                        <h6 class="fw-bold mb-2">Rincian Layanan & Berat Aktual</h6>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-bordered align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Layanan</th>
+                                        <th class="text-center" style="width: 170px;">Berat Aktual (kg)</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if($item->detailPesanan->count() > 0)
+                                        @foreach($item->detailPesanan as $detail)
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-semibold">{{ $detail->layanan->nama_layanan ?? 'Layanan' }}</div>
+                                                    @if($detail->layanan)
+                                                        <small class="text-muted">Rp {{ number_format($detail->layanan->harga ?? 0, 0, ',', '.') }} / kg</small>
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="number" step="0.01" min="0.1"
+                                                               name="berat[{{ $detail->id }}]"
+                                                               value="{{ $detail->berat }}"
+                                                               class="form-control text-center fw-bold" required>
+                                                        <span class="input-group-text">kg</span>
+                                                    </div>
+                                                </td>
+                                                <td class="text-end">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
+                                            </tr>
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">Belum ada rincian item layanan.</td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="2" class="text-end">Subtotal</th>
+                                        <th class="text-end">Rp {{ number_format($subtotalAsli, 0, ',', '.') }}</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="2" class="text-end">Diskon {{ $item->voucher ? '(' . $item->voucher->kode_voucher . ')' : '' }}</th>
+                                        <th class="text-end text-success">- Rp {{ number_format($item->diskon, 0, ',', '.') }}</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="2" class="text-end">Total Akhir</th>
+                                        <th class="text-end" style="color: #e83e8c;">Rp {{ number_format($item->total_harga, 0, ',', '.') }}</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        @if(!empty($item->foto_cucian) && is_array($item->foto_cucian))
+                            <h6 class="fw-bold mb-2">Foto Cucian</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach($item->foto_cucian as $foto)
+                                    <a href="{{ asset('storage/' . $foto) }}" target="_blank">
+                                        <img src="{{ asset('storage/' . $foto) }}" alt="Foto Cucian"
+                                             class="rounded-3 border" style="width: 100px; height: 100px; object-fit: cover;">
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+                        @if($item->detailPesanan->count() > 0)
+                            <button type="submit" class="btn text-white rounded-pill px-4" style="background-color: #e83e8c;">
+                                <i class="bi bi-save me-1"></i> Simpan Berat & Hitung Ulang
+                            </button>
+                        @endif
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endforeach
 @endsection
