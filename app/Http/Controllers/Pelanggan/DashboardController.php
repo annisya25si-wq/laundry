@@ -11,8 +11,8 @@ use App\Models\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
@@ -257,11 +257,11 @@ class DashboardController extends Controller
         return back()->with('success', "Voucher {$kode} berhasil diklaim dan siap digunakan!");
     }
 
-   public function riwayat()
+    public function riwayat()
     {
         $riwayats = Pesanan::with(['detailPesanan.layanan', 'voucher', 'pembayaran'])
             ->where('user_id', Auth::id())
-            ->where('status_pesanan', 'selesai')
+            ->whereIn('status_pesanan', ['selesai', 'diambil'])
             ->latest('updated_at')
             ->get();
 
@@ -271,6 +271,7 @@ class DashboardController extends Controller
     public function profil()
     {
         $user = Auth::user();
+
         return view('pelanggan.profil', compact('user'));
     }
 

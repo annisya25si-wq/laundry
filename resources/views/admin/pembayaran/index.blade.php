@@ -93,27 +93,6 @@
                                 </form>
                             </td>
                         </tr>
-
-                        @if($item->bukti_pembayaran)
-                            <!-- Modal Bukti Pembayaran -->
-                            <div class="modal fade" id="modalBukti{{ $item->id }}" tabindex="-1" aria-hidden="true">
-                                <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content border-0 shadow rounded-4">
-                                        <div class="modal-header border-0 pt-4 px-4">
-                                            <h5 class="modal-title fw-bold">Bukti Pembayaran #{{ $item->pesanan->kode_pesanan ?? $item->pesanan_id }}</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        </div>
-                                        <div class="modal-body px-4 text-center">
-                                            <img src="{{ asset('storage/' . $item->bukti_pembayaran) }}" alt="Bukti Pembayaran"
-                                                 class="img-fluid rounded-3 border" style="max-height: 420px;">
-                                        </div>
-                                        <div class="modal-footer border-0 pb-4 px-4">
-                                            <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Tutup</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
                     @empty
                         <tr>
                             <td colspan="8" class="text-center text-muted py-5">Belum ada data pembayaran masuk.</td>
@@ -124,4 +103,28 @@
         </div>
     </div>
 </div>
+
+{{-- Pindahkan semua modal ke luar tabel --}}
+@foreach($pembayarans as $item)
+    @if($item->bukti_pembayaran)
+        <div class="modal fade" id="modalBukti{{ $item->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow rounded-4">
+                    <div class="modal-header border-0 pt-4 px-4">
+                        <h5 class="modal-title fw-bold">Bukti Pembayaran #{{ $item->pesanan->kode_pesanan ?? $item->pesanan_id }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body px-4 text-center">
+                        <img src="{{ asset('storage/' . $item->bukti_pembayaran) }}" alt="Bukti Pembayaran"
+                             class="img-fluid rounded-3 border" style="max-height: 420px;">
+                    </div>
+                    <div class="modal-footer border-0 pb-4 px-4">
+                        <a href="{{ asset('storage/' . $item->bukti_pembayaran) }}" target="_blank" class="btn btn-outline-secondary rounded-3">Buka Ukuran Penuh</a>
+                        <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+@endforeach
 @endsection
