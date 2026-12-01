@@ -73,20 +73,20 @@
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-header bg-white border-0 pt-4 px-4 pb-2">
+            <div class="card-header bg-white border-0 pt-4 px-3 pb-2 d-flex justify-content-between align-items-center">
                 <h5 class="fw-bold mb-0 text-dark">Pesanan terbaru</h5>
             </div>
-            <div class="card-body px-4 pb-4">
+            <div class="card-body px-3 pb-4">
                 <div class="table-responsive">
-                    <table class="table align-middle mb-0">
+                    <table class="table table-sm align-middle mb-0" style="font-size: 13px;">
                         <thead style="background-color: #F8FAFC;">
                             <tr class="text-muted small">
-                                <th class="border-0 py-3">Order ID</th>
-                                <th class="border-0 py-3">Pelanggan</th>
-                                <th class="border-0 py-3">Layanan</th>
-                                <th class="border-0 py-3">Status</th>
-                                <th class="border-0 py-3">Total</th>
-                                <th class="border-0 py-3 text-end">Aksi</th>
+                                <th class="border-0 py-2 px-2">Order ID</th>
+                                <th class="border-0 py-2 px-2">Pelanggan</th>
+                                <th class="border-0 py-2 px-2">Layanan</th>
+                                <th class="border-0 py-2 px-2">Status</th>
+                                <th class="border-0 py-2 px-2">Total</th>
+                                <th class="border-0 py-2 px-2 text-end">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -95,37 +95,39 @@
                                     $status = strtolower($p->status_pesanan);
                                     $badgeStyle = match($status) {
                                         'menunggu' => 'background-color: #FACC15; color: #FFFFFF;',
-                                        'diproses', 'dicuci', 'disetrika' => 'background-color: #8B5CF6; color: #FFFFFF;',
+                                        'diproses', 'dicuci', 'disetrika' => 'background-color: #3B82F6; color: #FFFFFF;',
                                         'selesai' => 'background-color: #10B981; color: #FFFFFF;',
+                                        'diambil' => 'background-color: #64748B; color: #FFFFFF;',
                                         default => 'background-color: #64748B; color: #FFFFFF;',
                                     };
                                 @endphp
                                 <tr>
-                                    <td class="fw-bold text-dark">#{{ $p->id }}</td>
-                                    <td class="fw-medium">{{ $p->user->name ?? '-' }}</td>
-                                    <td>
+                                    <td class="fw-bold px-2" style="color: #F45D7E; white-space: nowrap;">
+                                        {{ $p->kode_pesanan ?? '#' . $p->id }}
+                                    </td>
+                                    <td class="fw-medium px-2">{{ $p->user->name ?? '-' }}</td>
+                                    <td class="px-2">
                                         @foreach($p->detailPesanan as $detail)
                                             <span class="d-block small">{{ $detail->layanan->nama_layanan ?? '-' }}</span>
                                         @endforeach
                                     </td>
-                                    <td>
-                                        <span class="badge rounded-pill px-3 py-1 fw-semibold" style="{{ $badgeStyle }}">
+                                    <td class="px-2">
+                                        <span class="badge rounded-pill px-2 py-1 fw-semibold" style="{{ $badgeStyle }} font-size: 11px;">
                                             {{ ucfirst($p->status_pesanan) }}
                                         </span>
                                     </td>
-                                    <td class="fw-semibold">Rp {{ number_format($p->total_harga, 0, ',', '.') }}</td>
-                                    <td class="text-end">
+                                    <td class="fw-semibold px-2" style="white-space: nowrap;">Rp {{ number_format($p->total_harga, 0, ',', '.') }}</td>
+                                    <td class="text-end px-2">
                                         <form action="{{ route('admin.pesanan.updateStatus', $p->id) }}" method="POST" class="d-inline-flex gap-1 align-items-center">
                                             @csrf
                                             @method('PATCH')
-                                            <select name="status_pesanan" class="form-select form-select-sm rounded-3" style="width: 115px; font-size: 12px;">
+                                            <select name="status_pesanan" class="form-select form-select-sm rounded-3 py-1 px-2" style="width: 96px; font-size: 11.5px;">
                                                 <option value="menunggu" {{ $status === 'menunggu' ? 'selected' : '' }}>Menunggu</option>
-                                                <option value="diproses" {{ $status === 'diproses' ? 'selected' : '' }}>Diproses</option>
-                                                <option value="dicuci" {{ $status === 'dicuci' ? 'selected' : '' }}>Dicuci</option>
-                                                <option value="disetrika" {{ $status === 'disetrika' ? 'selected' : '' }}>Disetrika</option>
+                                                <option value="diproses" {{ in_array($status, ['diproses', 'dicuci', 'disetrika']) ? 'selected' : '' }}>Diproses</option>
                                                 <option value="selesai" {{ $status === 'selesai' ? 'selected' : '' }}>Selesai</option>
+                                                <option value="diambil" {{ $status === 'diambil' ? 'selected' : '' }}>Diambil</option>
                                             </select>
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-3 px-2 fw-semibold" style="font-size: 12px;">Simpan</button>
+                                            <button type="submit" class="btn btn-sm btn-light border rounded-3 py-1 px-2 fw-semibold" style="font-size: 11.5px;">Simpan</button>
                                         </form>
                                     </td>
                                 </tr>
