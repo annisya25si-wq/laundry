@@ -23,7 +23,10 @@
             width: 265px;
             min-width: 265px;
             flex-shrink: 0;
-            min-height: 100vh;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
             background-color: #FFFFFF;
             border-right: 1px solid var(--pink-border);
         }
