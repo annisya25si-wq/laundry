@@ -135,11 +135,10 @@
         </div>
     </div>
     @if($pesanans->hasPages())
-        <div class="card-footer bg-white border-0 py-3">
-            {{ $pesanans->links() }}
-        </div>
-    @endif
-</div>
+    <div class="card-footer bg-white border-0 py-3 px-4 d-flex justify-content-end">
+        {{ $pesanans->links('pagination::bootstrap-5') }}
+    </div>
+@endif
 
 <!-- Modal Detail & Timbang Ulang Pesanan -->
 @foreach($pesanans as $item)

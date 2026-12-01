@@ -50,9 +50,9 @@
                     @forelse($layanans as $item)
                         <tr>
                             <td>
-                                @if($item->gambar)
-                                    <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_layanan }}"
-                                         class="rounded-3 object-fit-cover border" style="width: 52px; height: 52px;">
+                               @if($item->gambar)
+                                <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_layanan }}"
+                                    class="rounded-3 object-fit-cover border" style="width: 52px; height: 52px;">
                                 @else
                                     <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted"
                                          style="width: 52px; height: 52px;">

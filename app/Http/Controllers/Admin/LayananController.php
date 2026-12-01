@@ -23,7 +23,7 @@ class LayananController extends Controller
             'satuan'       => 'required|string|max:50',
             'deskripsi'    => 'nullable|string',
             'status'       => 'required|in:aktif,nonaktif',
-            'gambar'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'gambar'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         $data = $request->only(['nama_layanan', 'harga', 'satuan', 'deskripsi', 'status']);
