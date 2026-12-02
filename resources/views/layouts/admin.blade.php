@@ -263,14 +263,6 @@
                         </div>
                         <span class="small fw-semibold text-white d-none d-sm-inline">{{ auth()->user()->name ?? 'Admin' }}</span>
                     </div>
-                    <a href="{{ route('admin.pesanan.index') }}" class="position-relative text-white d-flex align-items-center justify-content-center rounded-circle" style="width: 38px; height: 38px; background-color: rgba(255,255,255,0.1);">
-                        <i class="bi bi-bell"></i>
-                        @if(($notifMenunggu ?? 0) > 0)
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-admin-pink" style="font-size: 10px;">
-                                {{ $notifMenunggu }}
-                            </span>
-                        @endif
-                    </a>
                 </div>
             </header>
             <!-- Area Konten -->
