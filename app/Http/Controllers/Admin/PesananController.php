@@ -17,7 +17,7 @@ class PesananController extends Controller
         $query = Pesanan::with(['user', 'voucher', 'detailPesanan.layanan'])
             ->latest('tanggal_pesan');
 
-        if ($status && in_array($status, ['menunggu', 'diproses', 'selesai', 'diambil'])) {
+        if ($status && in_array($status, ['menunggu', 'diterima', 'diproses', 'selesai', 'diambil'])) {
             $query->where('status_pesanan', $status);
         }
 
@@ -35,6 +35,7 @@ class PesananController extends Controller
         $counts = [
             'semua'    => Pesanan::count(),
             'menunggu' => Pesanan::where('status_pesanan', 'menunggu')->count(),
+            'diterima' => Pesanan::where('status_pesanan', 'diterima')->count(),
             'diproses' => Pesanan::where('status_pesanan', 'diproses')->count(),
             'selesai'  => Pesanan::where('status_pesanan', 'selesai')->count(),
             'diambil'  => Pesanan::where('status_pesanan', 'diambil')->count(),
@@ -46,7 +47,7 @@ class PesananController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status_pesanan' => 'required|in:menunggu,diproses,selesai,diambil',
+            'status_pesanan' => 'required|in:menunggu,diterima,diproses,selesai,diambil',
         ]);
 
         $pesanan = Pesanan::findOrFail($id);
@@ -54,7 +55,11 @@ class PesananController extends Controller
             'status_pesanan' => $request->status_pesanan,
         ]);
 
-        return back()->with('success', "Status pesanan {$pesanan->kode_pesanan} berhasil diperbarui menjadi " . ucfirst($request->status_pesanan) . ".");
+        $labelStatus = $request->status_pesanan === 'diterima'
+            ? 'Pesanan Diterima'
+            : ucfirst($request->status_pesanan);
+
+        return back()->with('success', "Status pesanan {$pesanan->kode_pesanan} berhasil diperbarui menjadi {$labelStatus}.");
     }
 
     public function updateBerat(Request $request, $id)
