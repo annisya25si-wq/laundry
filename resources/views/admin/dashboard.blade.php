@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 @section('title', 'Dashboard Admin')
 @section('page-title', 'Dashboard Admin')
-
 @section('content')
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4" role="alert">
@@ -11,7 +10,7 @@
 @endif
 
 <!-- 4 Kartu Statistik Utama -->
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-3">
     <div class="col-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-4 h-100 mb-0">
             <div class="card-body p-4 d-flex align-items-center justify-content-between gap-3">
@@ -25,7 +24,6 @@
             </div>
         </div>
     </div>
-
     <div class="col-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-4 h-100 mb-0">
             <div class="card-body p-4 d-flex align-items-center justify-content-between gap-3">
@@ -39,7 +37,6 @@
             </div>
         </div>
     </div>
-
     <div class="col-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-4 h-100 mb-0">
             <div class="card-body p-4 d-flex align-items-center justify-content-between gap-3">
@@ -53,7 +50,6 @@
             </div>
         </div>
     </div>
-
     <div class="col-6 col-xl-3">
         <div class="card border-0 shadow-sm rounded-4 h-100 mb-0">
             <div class="card-body p-4 d-flex align-items-center justify-content-between gap-3">
@@ -63,6 +59,61 @@
                 <div class="text-end">
                     <h2 class="fw-bold mb-0 text-dark">{{ $voucherAktif }}</h2>
                     <small class="text-muted fw-medium">Voucher Aktif</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3 Kartu Ringkasan Keuangan: Harian, Mingguan, Belum Lunas -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100 mb-0">
+            <div class="card-body p-4 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center justify-content-center rounded-4 flex-shrink-0"
+                     style="width: 52px; height: 52px; background-color: #FFF1F2; color: #F45D7E; font-size: 22px;">
+                    <i class="bi bi-cash-coin"></i>
+                </div>
+                <div class="text-end">
+                    <small class="text-muted fw-medium d-block mb-1">Pendapatan Hari Ini</small>
+                    <h4 class="fw-bold mb-0" style="color: #F45D7E;">
+                        Rp {{ number_format($pendapatanHarian, 0, ',', '.') }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100 mb-0">
+            <div class="card-body p-4 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center justify-content-center rounded-4 flex-shrink-0"
+                     style="width: 52px; height: 52px; background-color: #ECFDF5; color: #10B981; font-size: 22px;">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <div class="text-end">
+                    <small class="text-muted fw-medium d-block mb-1">Pendapatan Minggu Ini</small>
+                    <h4 class="fw-bold mb-0 text-success">
+                        Rp {{ number_format($pendapatanMingguan, 0, ',', '.') }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100 mb-0">
+            <div class="card-body p-4 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center justify-content-center rounded-4 flex-shrink-0"
+                     style="width: 52px; height: 52px; background-color: #FEF9C3; color: #D97706; font-size: 22px;">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                </div>
+                <div class="text-end">
+                    <small class="text-muted fw-medium d-block mb-1">Pembayaran Belum Lunas</small>
+                    <h4 class="fw-bold mb-0 text-warning">
+                        {{ $belumLunasCount }} <small class="fs-6 fw-normal text-muted">order</small>
+                    </h4>
+                    <small class="text-muted" style="font-size: 12px;">
+                        Rp {{ number_format($belumLunasTotal, 0, ',', '.') }}
+                    </small>
                 </div>
             </div>
         </div>
@@ -151,7 +202,6 @@
             </div>
         </div>
     </div>
-
     <div class="col-lg-4">
         <div class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-header bg-white border-0 pt-4 px-4 pb-0">

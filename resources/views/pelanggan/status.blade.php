@@ -1,7 +1,5 @@
 @extends('layouts.pelanggan')
-
 @section('title', 'Status Laundry')
-
 @section('content')
     <style>
         .filter-pill {
@@ -87,7 +85,6 @@
             font-weight: 600;
         }
     </style>
-
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <h3 class="fw-bold mb-1">Status Laundry Aktif</h3>
@@ -97,7 +94,6 @@
             <i class="bi bi-plus-lg me-1"></i> Booking Laundry Baru
         </a>
     </div>
-
     <!-- Filter Status -->
     <div class="d-flex flex-wrap gap-2 mb-4" id="statusFilters">
         <button type="button" class="filter-pill active" data-filter="all">Semua Status</button>
@@ -105,40 +101,40 @@
         <button type="button" class="filter-pill" data-filter="diproses">Sedang Diproses</button>
         <button type="button" class="filter-pill" data-filter="selesai">Siap Diambil</button>
     </div>
-
     <!-- Daftar Kartu Status -->
     <div class="row g-4" id="orderList">
         @forelse($pesanans as $pesanan)
             @php
                 $rawStatus = strtolower($pesanan->status_pesanan ?? 'menunggu');
-
                 // Kategori filter
                 $filterCategory = match($rawStatus) {
                     'menunggu' => 'menunggu',
-                    'selesai' => 'selesai',
+                    'selesai', 'diambil' => 'selesai',
                     default => 'diproses',
                 };
-
                 // Label & warna badge
                 [$statusLabel, $badgeClass] = match($rawStatus) {
                     'menunggu' => ['Menunggu Drop-off', 'bg-pink-soft text-pink'],
-                    'diproses' => ['Ditimbang & Diterima', 'bg-info-subtle text-info-emphasis'],
-                    'dicuci' => ['Proses Laundry', 'bg-warning-subtle text-warning-emphasis'],
-                    'disetrika' => ['Finishing / Setrika', 'bg-primary-subtle text-primary'],
-                    'selesai' => ['Siap Diambil', 'bg-success-subtle text-success'],
-                    default => [ucfirst($rawStatus), 'bg-pink-soft text-pink'],
+                    'diterima' => ['Pesanan Diterima', 'bg-info-subtle text-info-emphasis'],
+                    'diproses' => ['Ditimbang & Diproses', 'bg-warning-subtle text-warning-emphasis'],
+                    'selesai'  => ['Siap Diambil', 'bg-primary-subtle text-primary'],
+                    'diambil'  => ['Sudah Diambil', 'bg-success-subtle text-success'],
+                    default    => [ucfirst($rawStatus), 'bg-pink-soft text-pink'],
                 };
-
-                // Urutan step timeline (0 = semua abu-abu saat menunggu drop-off, 1-5 = menyala sesuai progres)
+                // Urutan step timeline:
+                // 0 = menunggu (semua abu-abu)
+                // 1 = diterima (tahap 1 menyala)
+                // 3 = diproses (tahap 2 Penimbangan & 3 Proses Laundry langsung menyala sekaligus)
+                // 4 = selesai  (tahap 4 Finishing menyala)
+                // 5 = diambil  (tahap 5 Siap Diambil menyala)
                 $currentStep = match($rawStatus) {
-                'menunggu' => 0,
-                'diproses' => 2, // Pesanan Diterima (1 - centang) & Penimbangan (2 - aktif)
-                'dicuci' => 3,   // Proses Laundry aktif
-                'disetrika' => 4,// Finishing aktif
-                'selesai' => 6,  // Semua langkah (1 sampai 5) centang pink penuh
-                default => 0,
+                    'menunggu' => 0,
+                    'diterima' => 1,
+                    'diproses' => 3,
+                    'selesai'  => 5,
+                    'diambil'  => 5,
+                    default    => 0,
                 };
-
                 $steps = [
                     1 => 'Pesanan Diterima',
                     2 => 'Penimbangan',
@@ -146,16 +142,13 @@
                     4 => 'Finishing',
                     5 => 'Siap Diambil',
                 ];
-
                 // Hitung estimasi selesai otomatis berdasarkan durasi layanan / nama layanan
                 $firstDetail = $pesanan->detailPesanan->first();
                 $namaLayanan = strtolower($firstDetail->layanan->nama_layanan ?? '');
                 $durasiJam = $firstDetail->layanan->estimasi_jam ?? (str_contains($namaLayanan, 'express') ? 6 : 48);
                 $estimasiSelesai = \Carbon\Carbon::parse($pesanan->tanggal_pesan ?? $pesanan->created_at)->addHours($durasiJam);
-
                 $subtotal = $pesanan->detailPesanan->sum('subtotal') ?: (($pesanan->total_harga ?? 0) + ($pesanan->diskon ?? 0));
             @endphp
-
             <div class="col-lg-6 order-card-item" data-status="{{ $filterCategory }}">
                 <div class="card-pink p-4 h-100 d-flex flex-column justify-content-between">
                     <div>
@@ -173,7 +166,6 @@
                                 {{ $statusLabel }}
                             </span>
                         </div>
-
                         <!-- Ringkasan Layanan -->
                         <div class="bg-light rounded-3 p-3 my-3">
                             @foreach($pesanan->detailPesanan as $detail)
@@ -188,21 +180,18 @@
                                 <span class="fw-semibold text-dark">{{ $estimasiSelesai->format('d M Y, H:i') }}</span>
                             </div>
                         </div>
-
                         <!-- Timeline Progres -->
                         <div class="stepper-wrapper">
                             @foreach($steps as $stepNum => $stepLabel)
                                 @php
                                     $stepClass = '';
-                                    if ($stepNum < $currentStep) {
+                                    if ($currentStep >= $stepNum) {
                                         $stepClass = 'completed';
-                                    } elseif ($stepNum === $currentStep) {
-                                        $stepClass = 'active';
                                     }
                                 @endphp
                                 <div class="stepper-item {{ $stepClass }}">
                                     <div class="step-counter">
-                                        @if($stepNum < $currentStep)
+                                        @if($currentStep >= $stepNum)
                                             <i class="bi bi-check-lg"></i>
                                         @else
                                             {{ $stepNum }}
@@ -213,7 +202,6 @@
                             @endforeach
                         </div>
                     </div>
-
                     <!-- Footer Kartu: Total & Tombol Popup Detail -->
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
                         <div>
@@ -229,7 +217,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- Modal Popup Detail Pesanan -->
             <div class="modal fade" id="detailModal-{{ $pesanan->id }}" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
@@ -259,7 +246,6 @@
                                     <span class="fw-bold">{{ $statusLabel }}</span>
                                 </div>
                             </div>
-
                             <!-- Rincian Layanan & Berat -->
                             <h6 class="fw-bold small text-uppercase text-muted mb-2">Rincian Layanan</h6>
                             <div class="border rounded-3 p-3 mb-3">
@@ -280,15 +266,14 @@
                                         <div class="d-flex gap-3 small mt-1">
                                             <span class="text-muted">Berat Estimasi: <strong class="text-dark">{{ $beratEstimasi }} {{ $satuan }}</strong></span>
                                             <span class="text-muted">Berat Aktual:
-                                                <strong class="{{ $rawStatus === 'menunggu' ? 'text-warning' : 'text-success' }}">
-                                                    {{ $rawStatus === 'menunggu' ? 'Menunggu timbang' : $beratAktual . ' ' . $satuan }}
+                                                <strong class="{{ in_array($rawStatus, ['menunggu', 'diterima']) ? 'text-warning' : 'text-success' }}">
+                                                    {{ in_array($rawStatus, ['menunggu', 'diterima']) ? 'Menunggu timbang' : $beratAktual . ' ' . $satuan }}
                                                 </strong>
                                             </span>
                                         </div>
                                     </div>
                                 @endforeach
                             </div>
-
                             <!-- Rincian Pembayaran -->
                             <h6 class="fw-bold small text-uppercase text-muted mb-2">Informasi Pembayaran</h6>
                             <div class="border rounded-3 p-3 small">
@@ -310,7 +295,6 @@
                                     <span class="text-pink">Rp {{ number_format($pesanan->total_harga ?? 0, 0, ',', '.') }}</span>
                                 </div>
                             </div>
-
                             @if($pesanan->catatan)
                                 <div class="mt-3 small text-muted">
                                     <strong>Catatan:</strong> {{ $pesanan->catatan }}
@@ -332,17 +316,14 @@
             </div>
         @endforelse
     </div>
-
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const filterButtons = document.querySelectorAll('#statusFilters .filter-pill');
             const cards = document.querySelectorAll('.order-card-item');
-
             filterButtons.forEach(btn => {
                 btn.addEventListener('click', function () {
                     filterButtons.forEach(b => b.classList.remove('active'));
                     this.classList.add('active');
-
                     const selected = this.getAttribute('data-filter');
                     cards.forEach(card => {
                         if (selected === 'all' || card.getAttribute('data-status') === selected) {

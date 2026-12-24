@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 @section('title', 'Kelola Pesanan')
 @section('page-title', 'Kelola Pesanan')
-
 @section('content')
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4" role="alert">
@@ -9,7 +8,6 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 @endif
-
 <!-- Filter Status & Pencarian -->
 <div class="card border-0 rounded-4 shadow-sm mb-4">
     <div class="card-body p-3 p-md-4">
@@ -23,6 +21,10 @@
                     <a href="{{ route('admin.pesanan.index', ['status' => 'menunggu']) }}"
                        class="btn btn-sm rounded-pill px-3 {{ $status === 'menunggu' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-warning text-dark' }}">
                         Menunggu <span class="badge bg-dark text-white ms-1">{{ $counts['menunggu'] }}</span>
+                    </a>
+                    <a href="{{ route('admin.pesanan.index', ['status' => 'diterima']) }}"
+                       class="btn btn-sm rounded-pill px-3 {{ $status === 'diterima' ? 'btn-primary text-white fw-semibold' : 'btn-outline-primary' }}">
+                        Diterima <span class="badge bg-white text-dark ms-1">{{ $counts['diterima'] ?? 0 }}</span>
                     </a>
                     <a href="{{ route('admin.pesanan.index', ['status' => 'diproses']) }}"
                        class="btn btn-sm rounded-pill px-3 {{ $status === 'diproses' ? 'btn-info text-white fw-semibold' : 'btn-outline-info' }}">
@@ -38,7 +40,6 @@
                     </a>
                 </div>
             </div>
-
             <div class="col-12 col-lg-4">
                 <form action="{{ route('admin.pesanan.index') }}" method="GET" class="d-flex gap-2">
                     @if($status)
@@ -54,7 +55,6 @@
         </div>
     </div>
 </div>
-
 <!-- Tabel Daftar Pesanan -->
 <div class="card border-0 rounded-4 shadow-sm">
     <div class="card-body p-0">
@@ -99,6 +99,7 @@
                                                 class="form-select form-select-sm rounded-pill fw-semibold"
                                                 style="width: 140px;">
                                             <option value="menunggu" {{ $item->status_pesanan === 'menunggu' ? 'selected' : '' }}>🟡 Menunggu</option>
+                                            <option value="diterima" {{ $item->status_pesanan === 'diterima' ? 'selected' : '' }}>🟣 Diterima</option>
                                             <option value="diproses" {{ $item->status_pesanan === 'diproses' ? 'selected' : '' }}>🔵 Diproses</option>
                                             <option value="selesai"  {{ $item->status_pesanan === 'selesai'  ? 'selected' : '' }}>🟢 Selesai</option>
                                             <option value="diambil"  {{ $item->status_pesanan === 'diambil'  ? 'selected' : '' }}>⚪ Diambil</option>
@@ -110,7 +111,6 @@
                                             data-bs-toggle="modal" data-bs-target="#detailModal{{ $item->id }}">
                                         <i class="bi bi-eye"></i> Detail / Timbang
                                     </button>
-
                                     <form action="{{ route('admin.pesanan.destroy', $item->id) }}" method="POST" class="d-inline"
                                           onsubmit="return confirm('Yakin ingin menghapus pesanan {{ $item->kode_pesanan }}?')">
                                         @csrf
@@ -138,8 +138,8 @@
     <div class="card-footer bg-white border-0 py-3 px-4 d-flex justify-content-end">
         {{ $pesanans->links('pagination::bootstrap-5') }}
     </div>
-@endif
-
+    @endif
+</div>
 <!-- Modal Detail & Timbang Ulang Pesanan -->
 @foreach($pesanans as $item)
     @php
@@ -153,7 +153,6 @@
                     <h5 class="modal-title text-white">Detail & Timbang Ulang: {{ $item->kode_pesanan }}</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-
                 <form action="{{ route('admin.pesanan.updateBerat', $item->id) }}" method="POST">
                     @csrf
                     @method('PATCH')
@@ -168,7 +167,6 @@
                                 <p class="fw-semibold mb-0">{{ $item->catatan ?: 'Tidak ada catatan' }}</p>
                             </div>
                         </div>
-
                         @if($item->voucher)
                             @if($totalBerat >= $item->voucher->min_berat)
                                 <div class="alert alert-success border-0 rounded-3 py-2 px-3 small mb-3">
@@ -183,7 +181,6 @@
                                 </div>
                             @endif
                         @endif
-
                         <h6 class="fw-bold mb-2">Rincian Layanan & Berat Aktual</h6>
                         <div class="table-responsive mb-3">
                             <table class="table table-sm table-bordered align-middle">
@@ -238,7 +235,6 @@
                                 </tfoot>
                             </table>
                         </div>
-
                         @if(!empty($item->foto_cucian) && is_array($item->foto_cucian))
                             <h6 class="fw-bold mb-2">Foto Cucian</h6>
                             <div class="d-flex flex-wrap gap-2">
@@ -251,7 +247,6 @@
                             </div>
                         @endif
                     </div>
-
                     <div class="modal-footer border-0 pt-0">
                         <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
                         @if($item->detailPesanan->count() > 0)

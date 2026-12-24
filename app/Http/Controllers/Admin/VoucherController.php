@@ -20,11 +20,19 @@ class VoucherController extends Controller
             'kode_voucher'     => 'required|string|max:50|unique:voucher,kode_voucher',
             'tipe_diskon'      => 'required|in:persen,nominal',
             'nilai_diskon'     => 'required|numeric|min:1',
-            'min_berat'        => 'required|numeric|min:0',
+            'min_berat'        => 'required|numeric|min:10',
             'tanggal_berakhir' => 'required|date',
             'kuota'            => 'required|integer|min:1',
             'status'           => 'required|in:aktif,nonaktif',
+        ], [
+            'min_berat.min' => 'Minimal berat untuk voucher adalah 10 kg agar promo tetap aman secara bisnis.',
         ]);
+
+        if ($request->tipe_diskon === 'persen' && $request->nilai_diskon > 30) {
+            return back()->withInput()->withErrors([
+                'nilai_diskon' => 'Diskon persentase maksimal 30%.',
+            ]);
+        }
 
         Voucher::create([
             'kode_voucher'     => strtoupper(trim($request->kode_voucher)),
@@ -49,11 +57,19 @@ class VoucherController extends Controller
             'kode_voucher'     => 'required|string|max:50|unique:voucher,kode_voucher,' . $voucher->id,
             'tipe_diskon'      => 'required|in:persen,nominal',
             'nilai_diskon'     => 'required|numeric|min:1',
-            'min_berat'        => 'required|numeric|min:0',
+            'min_berat'        => 'required|numeric|min:10',
             'tanggal_berakhir' => 'required|date',
             'kuota'            => 'required|integer|min:1',
             'status'           => 'required|in:aktif,nonaktif',
+        ], [
+            'min_berat.min' => 'Minimal berat untuk voucher adalah 10 kg agar promo tetap aman secara bisnis.',
         ]);
+
+        if ($request->tipe_diskon === 'persen' && $request->nilai_diskon > 30) {
+            return back()->withInput()->withErrors([
+                'nilai_diskon' => 'Diskon persentase maksimal 30%.',
+            ]);
+        }
 
         $voucher->update([
             'kode_voucher'     => strtoupper(trim($request->kode_voucher)),

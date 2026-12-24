@@ -18,6 +18,20 @@ class DashboardController extends Controller
         $totalLayanan = Layanan::count();
         $voucherAktif = Voucher::where('status', 'aktif')->count();
 
+        // Pendapatan harian (hari ini) & mingguan (7 hari terakhir)
+        $pendapatanHarian = (int) Pesanan::whereDate('created_at', now()->toDateString())->sum('total_harga');
+        $pendapatanMingguan = (int) Pesanan::whereDate('created_at', '>=', now()->subDays(6)->toDateString())->sum('total_harga');
+
+        // Pesanan yang pembayarannya belum lunas
+        $belumLunasQuery = Pesanan::where(function ($query) {
+            $query->whereDoesntHave('pembayaran')
+                ->orWhereHas('pembayaran', function ($q) {
+                    $q->where('status_pembayaran', '!=', 'lunas');
+                });
+        });
+        $belumLunasCount = $belumLunasQuery->count();
+        $belumLunasTotal = (int) $belumLunasQuery->sum('total_harga');
+
         $pesananTerbaru = Pesanan::with(['user', 'detailPesanan.layanan'])
             ->latest()
             ->take(8)
@@ -37,6 +51,10 @@ class DashboardController extends Controller
             'totalPelanggan',
             'totalLayanan',
             'voucherAktif',
+            'pendapatanHarian',
+            'pendapatanMingguan',
+            'belumLunasCount',
+            'belumLunasTotal',
             'pesananTerbaru',
             'chartLabels',
             'chartData'
