@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Layanan;
 use App\Models\Voucher;
 use Illuminate\Http\Request;
 
@@ -10,8 +11,13 @@ class VoucherController extends Controller
 {
     public function index()
     {
-        $vouchers = Voucher::latest()->get();
-        return view('admin.voucher.index', compact('vouchers'));
+        $vouchers = Voucher::with('layanan')
+            ->orderByRaw("FIELD(status, 'aktif', 'nonaktif')")
+            ->latest()
+            ->get();
+        $layanans = Layanan::all();
+
+        return view('admin.voucher.index', compact('vouchers', 'layanans'));
     }
 
     public function store(Request $request)
@@ -20,12 +26,14 @@ class VoucherController extends Controller
             'kode_voucher'     => 'required|string|max:50|unique:voucher,kode_voucher',
             'tipe_diskon'      => 'required|in:persen,nominal',
             'nilai_diskon'     => 'required|numeric|min:1',
-            'min_berat'        => 'required|numeric|min:10',
+            'min_berat'        => 'required|numeric|min:1',
             'tanggal_berakhir' => 'required|date',
             'kuota'            => 'required|integer|min:1',
             'status'           => 'required|in:aktif,nonaktif',
+            'layanan_id'       => 'nullable|exists:layanan,id',
+            'hari_berlaku'     => 'nullable|string|max:100',
         ], [
-            'min_berat.min' => 'Minimal berat untuk voucher adalah 10 kg agar promo tetap aman secara bisnis.',
+            'min_berat.min' => 'Minimal berat untuk voucher adalah 1 kg.',
         ]);
 
         if ($request->tipe_diskon === 'persen' && $request->nilai_diskon > 30) {
@@ -43,6 +51,8 @@ class VoucherController extends Controller
             'kuota'            => $request->kuota,
             'kuota_terpakai'   => 0,
             'status'           => $request->status,
+            'layanan_id'       => $request->layanan_id,
+            'hari_berlaku'     => $request->hari_berlaku ? strtolower(trim($request->hari_berlaku)) : null,
         ]);
 
         return redirect()->route('admin.voucher.index')
@@ -57,12 +67,14 @@ class VoucherController extends Controller
             'kode_voucher'     => 'required|string|max:50|unique:voucher,kode_voucher,' . $voucher->id,
             'tipe_diskon'      => 'required|in:persen,nominal',
             'nilai_diskon'     => 'required|numeric|min:1',
-            'min_berat'        => 'required|numeric|min:10',
+            'min_berat'        => 'required|numeric|min:1',
             'tanggal_berakhir' => 'required|date',
             'kuota'            => 'required|integer|min:1',
             'status'           => 'required|in:aktif,nonaktif',
+            'layanan_id'       => 'nullable|exists:layanan,id',
+            'hari_berlaku'     => 'nullable|string|max:100',
         ], [
-            'min_berat.min' => 'Minimal berat untuk voucher adalah 10 kg agar promo tetap aman secara bisnis.',
+            'min_berat.min' => 'Minimal berat untuk voucher adalah 1 kg.',
         ]);
 
         if ($request->tipe_diskon === 'persen' && $request->nilai_diskon > 30) {
@@ -79,6 +91,8 @@ class VoucherController extends Controller
             'tanggal_berakhir' => $request->tanggal_berakhir,
             'kuota'            => $request->kuota,
             'status'           => $request->status,
+            'layanan_id'       => $request->layanan_id,
+            'hari_berlaku'     => $request->hari_berlaku ? strtolower(trim($request->hari_berlaku)) : null,
         ]);
 
         return redirect()->route('admin.voucher.index')

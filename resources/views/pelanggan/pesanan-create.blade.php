@@ -52,7 +52,7 @@
         <!-- Kolom Kiri: Pilihan Layanan Bergambar & Form Isian -->
         <div class="col-lg-7">
             <div class="card-pink p-4 p-md-5">
-             <div class="mb-4">
+                <div class="mb-4">
                     <label class="form-label fw-semibold mb-2">Pilih Layanan Laundry</label>
                     <div class="row g-2">
                         @foreach($layanans as $index => $layanan)
@@ -63,13 +63,13 @@
                                 } elseif (str_contains($namaLower, 'setrika')) {
                                     $imgUrl = 'https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=300&q=80';
                                 } elseif (str_contains($namaLower, 'express') || str_contains($namaLower, 'kilat')) {
-                                   $imgUrl = asset('guest/assets/img/bg/bg15.jpg');
+                                    $imgUrl = asset('guest/assets/img/bg/bg15.jpg');
                                 } elseif (str_contains($namaLower, 'dry') || str_contains($namaLower, 'jas')) {
-                                  $imgUrl = asset('guest/assets/img/bg/bg14.jpg');
-                                  } elseif (str_contains($namaLower, 'bed')) {
-                                  $imgUrl = asset('guest/assets/img/bg/bg13.jpg');
+                                    $imgUrl = asset('guest/assets/img/bg/bg14.jpg');
+                                } elseif (str_contains($namaLower, 'bed')) {
+                                    $imgUrl = asset('guest/assets/img/bg/bg13.jpg');
                                 } else {
-                                    $imgUrl = $imgUrl = asset('guest/assets/img/bg/bg2.jpg');
+                                    $imgUrl = asset('guest/assets/img/bg/bg2.jpg');
                                 }
                             @endphp
                             <div class="col-sm-6">
@@ -116,21 +116,31 @@
                     <label class="form-label fw-semibold">Kode Voucher Promo (Opsional)</label>
                     <input type="text" name="kode_voucher" id="kode_voucher"
                            class="form-control form-control-lg rounded-3 text-uppercase"
-                           placeholder="CONTOH: ECLATBARU" value="{{ old('kode_voucher') }}">
+                           placeholder="CONTOH: ECLATBARU" value="{{ old('kode_voucher', request('voucher')) }}">
 
                     @if($vouchers->count() > 0)
                         <div class="mt-2 d-flex flex-wrap align-items-center gap-2">
                             <small class="text-muted">Klik promo tersedia:</small>
                             @foreach($vouchers as $v)
-                                @php $minBerat = $v->minimal_berat ?? 3; @endphp
+                                @php
+                                    $minBeratRaw = $v->min_berat ?? $v->minimal_berat ?? 3;
+                                    $minBeratLabel = rtrim(rtrim(number_format($minBeratRaw, 2, '.', ''), '0'), '.') ?: 0;
+                                @endphp
                                 <button type="button"
                                         class="badge border-0 bg-pink-soft text-pink px-3 py-2 rounded-pill btn-pilih-voucher"
                                         data-kode="{{ $v->kode_voucher }}"
                                         data-tipe="{{ $v->tipe_diskon ?? 'nominal' }}"
                                         data-nilai="{{ $v->nilai_diskon }}"
                                         data-min="{{ $v->minimal_transaksi ?? 0 }}"
-                                        data-minberat="{{ $minBerat }}">
-                                    <i class="bi bi-ticket-perforated me-1"></i> {{ $v->kode_voucher }} (Min. {{ $minBerat }} kg)
+                                        data-minberat="{{ $minBeratRaw }}"
+                                        data-layanan-id="{{ $v->layanan_id ?? '' }}"
+                                        data-layanan-nama="{{ $v->layanan->nama_layanan ?? '' }}"
+                                        data-hari="{{ $v->hari_berlaku ?? '' }}">
+                                    <i class="bi bi-ticket-perforated me-1"></i>
+                                    {{ $v->kode_voucher }} (Min. {{ $minBeratLabel }} kg)
+                                    @if($v->hari_berlaku)
+                                        • {{ ucwords(str_replace(',', ', ', $v->hari_berlaku)) }}
+                                    @endif
                                 </button>
                             @endforeach
                         </div>
@@ -168,13 +178,13 @@
                     <div>
                         <span class="text-success">Potongan Voucher</span>
                         <small class="d-block text-muted" id="infoSyaratVoucher" style="font-size: 11px;">
-                            Pilih/masukkan voucher (Min. 3 kg)
+                            Pilih/masukkan voucher promo
                         </small>
                     </div>
                     <span class="fw-semibold text-success" id="ringkasanDiskon">- Rp 0</span>
                 </div>
 
-                <!-- Peringatan jika berat belum memenuhi syarat voucher -->
+                <!-- Peringatan jika syarat voucher belum terpenuhi -->
                 <div id="alertMinimalBerat" class="alert alert-warning border-0 rounded-3 py-2 px-3 small d-none mb-3">
                     <i class="bi bi-exclamation-triangle-fill me-1"></i>
                     <span id="teksMinimalBerat"></span>
@@ -213,14 +223,33 @@
     const teksMinimalBerat = document.getElementById('teksMinimalBerat');
     const infoSyaratVoucher = document.getElementById('infoSyaratVoucher');
 
+    const namaHariIni = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'][new Date().getDay()];
     let activeVoucher = null;
 
     function formatRupiah(angka) {
         return 'Rp ' + Math.max(0, Math.round(angka)).toLocaleString('id-ID');
     }
 
+    function setVoucherFromBtn(btn) {
+        if (!btn) {
+            activeVoucher = null;
+            return;
+        }
+        activeVoucher = {
+            kode: btn.dataset.kode,
+            tipe: btn.dataset.tipe,
+            nilai: parseFloat(btn.dataset.nilai || 0),
+            min: parseFloat(btn.dataset.min || 0),
+            minBerat: parseFloat(btn.dataset.minberat || 3),
+            layananId: btn.dataset.layananId || '',
+            layananNama: btn.dataset.layananNama || '',
+            hari: (btn.dataset.hari || '').toLowerCase()
+        };
+    }
+
     function hitungTotal() {
         const selected = document.querySelector('.layanan-radio:checked');
+        const layananId = selected ? selected.value : '';
         const harga = selected ? parseFloat(selected.dataset.harga || 0) : 0;
         const satuan = selected ? (selected.dataset.satuan || 'kg') : 'kg';
         const namaLayanan = selected ? selected.dataset.nama : 'Belum dipilih';
@@ -232,15 +261,28 @@
 
         if (activeVoucher) {
             const minBerat = activeVoucher.minBerat || 3;
-            infoSyaratVoucher.innerText = `Kode ${activeVoucher.kode} (Syarat min. ${minBerat} ${satuan})`;
+            let infoTambahan = `Kode ${activeVoucher.kode} (Min. ${minBerat} ${satuan})`;
+            if (activeVoucher.layananNama) infoTambahan += ` • Khusus ${activeVoucher.layananNama}`;
+            infoSyaratVoucher.innerText = infoTambahan;
 
-            if (jumlah < minBerat) {
+            if (activeVoucher.hari) {
+                const daftarHari = activeVoucher.hari.split(',').map(h => h.trim()).filter(Boolean);
+                if (daftarHari.length > 0 && !daftarHari.includes(namaHariIni)) {
+                    alertMinimalBerat.classList.remove('d-none');
+                    teksMinimalBerat.innerText = `Voucher ${activeVoucher.kode} hanya berlaku hari: ${daftarHari.map(h => h.charAt(0).toUpperCase() + h.slice(1)).join(', ')}.`;
+                }
+            }
+
+            if (alertMinimalBerat.classList.contains('d-none') && activeVoucher.layananId && layananId && String(activeVoucher.layananId) !== String(layananId)) {
+                alertMinimalBerat.classList.remove('d-none');
+                teksMinimalBerat.innerText = `Voucher ${activeVoucher.kode} hanya berlaku untuk layanan ${activeVoucher.layananNama}.`;
+            } else if (alertMinimalBerat.classList.contains('d-none') && jumlah < minBerat) {
                 alertMinimalBerat.classList.remove('d-none');
                 teksMinimalBerat.innerText = `Berat masih ${jumlah} ${satuan}. Tambah hingga minimal ${minBerat} ${satuan} untuk mengaktifkan voucher ${activeVoucher.kode}.`;
-            } else if (subtotal < activeVoucher.min) {
+            } else if (alertMinimalBerat.classList.contains('d-none') && subtotal < activeVoucher.min) {
                 alertMinimalBerat.classList.remove('d-none');
                 teksMinimalBerat.innerText = `Minimal transaksi untuk voucher ${activeVoucher.kode} adalah ${formatRupiah(activeVoucher.min)}.`;
-            } else {
+            } else if (alertMinimalBerat.classList.contains('d-none')) {
                 if (activeVoucher.tipe === 'persen') {
                     diskon = (subtotal * activeVoucher.nilai) / 100;
                 } else {
@@ -248,7 +290,7 @@
                 }
             }
         } else {
-            infoSyaratVoucher.innerText = 'Syarat voucher berlaku minimal 3 kg';
+            infoSyaratVoucher.innerText = 'Pilih/masukkan voucher promo';
         }
 
         document.getElementById('labelSatuan').innerText = satuan;
@@ -262,13 +304,7 @@
     voucherBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             inputVoucher.value = btn.dataset.kode;
-            activeVoucher = {
-                kode: btn.dataset.kode,
-                tipe: btn.dataset.tipe,
-                nilai: parseFloat(btn.dataset.nilai || 0),
-                min: parseFloat(btn.dataset.min || 0),
-                minBerat: parseFloat(btn.dataset.minberat || 3)
-            };
+            setVoucherFromBtn(btn);
             hitungTotal();
         });
     });
@@ -276,19 +312,16 @@
     inputVoucher.addEventListener('input', () => {
         const kodeKetik = inputVoucher.value.trim().toUpperCase();
         const cocok = Array.from(voucherBtns).find(b => b.dataset.kode.toUpperCase() === kodeKetik);
-        if (cocok) {
-            activeVoucher = {
-                kode: cocok.dataset.kode,
-                tipe: cocok.dataset.tipe,
-                nilai: parseFloat(cocok.dataset.nilai || 0),
-                min: parseFloat(cocok.dataset.min || 0),
-                minBerat: parseFloat(cocok.dataset.minberat || 3)
-            };
-        } else {
-            activeVoucher = null;
-        }
+        setVoucherFromBtn(cocok);
         hitungTotal();
     });
+
+    // Jika datang dari halaman Voucher Saya (?voucher=KODE), otomatis aktifkan
+    if (inputVoucher.value.trim()) {
+        const kodeAwal = inputVoucher.value.trim().toUpperCase();
+        const cocokAwal = Array.from(voucherBtns).find(b => b.dataset.kode.toUpperCase() === kodeAwal);
+        setVoucherFromBtn(cocokAwal);
+    }
 
     radioLayanans.forEach(radio => radio.addEventListener('change', hitungTotal));
     inputJumlah.addEventListener('input', hitungTotal);

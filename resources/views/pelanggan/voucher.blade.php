@@ -65,6 +65,12 @@
         padding: 4px 12px;
         border-radius: 50px;
     }
+    .badge-syarat {
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 50px;
+    }
     .btn-gunakan-aktif {
         background-color: #FF6B9D;
         border: 1.5px solid #FF6B9D;
@@ -132,6 +138,7 @@
                 || (isset($v->kuota) && ($v->kuota - ($v->kuota_terpakai ?? 0)) <= 0);
 
             $minBerat = $v->min_berat ?? 3;
+            $minBeratLabel = rtrim(rtrim(number_format($minBerat, 2, '.', ''), '0'), '.') ?: 0;
             $sisaKuota = max(0, ($v->kuota ?? 0) - ($v->kuota_terpakai ?? 0));
 
             // Jika pelanggan punya cucian aktif tapi beratnya di bawah syarat minimal voucher
@@ -161,13 +168,14 @@
                         <h6 class="fw-bold mb-1 text-dark">
                             @if(($v->tipe_diskon ?? 'nominal') === 'persen')
                                 Diskon {{ rtrim(rtrim(number_format($v->nilai_diskon, 2, '.', ''), '0'), '.') }}%
+                                <span class="text-muted fw-normal small">• Maks. Rp 20.000</span>
                             @else
                                 Potongan Rp {{ number_format($v->nilai_diskon, 0, ',', '.') }}
                             @endif
                         </h6>
 
                         <p class="small text-muted mb-0">
-                            Min. cucian {{ $minBerat }} kg
+                            Min. cucian {{ $minBeratLabel }} kg
                             @if($isExpired)
                                 @if(!empty($v->tanggal_berakhir))
                                     • berakhir {{ \Carbon\Carbon::parse($v->tanggal_berakhir)->format('d-m-Y') }}
@@ -179,6 +187,21 @@
                                 • sisa kuota {{ $sisaKuota }}
                             @endif
                         </p>
+
+                        @if($v->layanan || $v->hari_berlaku)
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                @if($v->layanan)
+                                    <span class="badge bg-info-subtle text-info-emphasis badge-syarat">
+                                        <i class="bi bi-tag-fill me-1"></i>Khusus {{ $v->layanan->nama_layanan }}
+                                    </span>
+                                @endif
+                                @if($v->hari_berlaku)
+                                    <span class="badge bg-warning-subtle text-warning-emphasis badge-syarat">
+                                        <i class="bi bi-calendar-event me-1"></i>{{ ucwords(str_replace(',', ', ', $v->hari_berlaku)) }}
+                                    </span>
+                                @endif
+                            </div>
+                        @endif
                     </div>
 
                     <!-- Tombol Aksi sesuai Status -->
@@ -198,7 +221,7 @@
 
                 @if($belumMemenuhiSyarat)
                     <div class="mt-2 pt-2 border-top border-light">
-                        <small class="text-muted">Tambah cucian untuk memakai voucher ini (minimal {{ $minBerat }} kg).</small>
+                        <small class="text-muted">Tambah cucian untuk memakai voucher ini (minimal {{ $minBeratLabel }} kg).</small>
                     </div>
                 @endif
             </div>

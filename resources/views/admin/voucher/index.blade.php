@@ -26,7 +26,7 @@
     <div class="card-header bg-white border-0 pt-4 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <h5 class="fw-bold mb-1">Daftar Voucher Promo</h5>
-            <p class="text-muted small mb-0">Kelola kode promo, besaran diskon, minimal berat cucian, dan kuota pemakaian.</p>
+            <p class="text-muted small mb-0">Kelola kode promo, besaran diskon, minimal berat cucian, syarat layanan/hari, dan kuota pemakaian.</p>
         </div>
         <button type="button" class="btn btn-admin-pink px-4 py-2 rounded-3" data-bs-toggle="modal" data-bs-target="#modalTambahVoucher">
             <i class="bi bi-plus-lg me-1"></i> Tambah Voucher
@@ -41,6 +41,7 @@
                         <th>Kode Voucher</th>
                         <th>Potongan Diskon</th>
                         <th>Min. Berat</th>
+                        <th>Syarat Khusus</th>
                         <th>Kuota</th>
                         <th>Berlaku Sampai</th>
                         <th>Status</th>
@@ -66,6 +67,25 @@
                                 @endif
                             </td>
                             <td>{{ rtrim(rtrim(number_format($item->min_berat, 2, '.', ''), '0'), '.') ?: 0 }} kg</td>
+                            <td>
+                                <div class="d-flex flex-column gap-1">
+                                    @if($item->layanan)
+    <span class="badge rounded-pill px-2 py-1" style="width: fit-content; background-color: #E0F2FE; color: #0369A1;">
+        <i class="bi bi-tag-fill me-1"></i> {{ $item->layanan->nama_layanan }}
+    </span>
+@else
+    <span class="text-muted small">Semua Layanan</span>
+@endif
+
+@if($item->hari_berlaku)
+    <span class="badge rounded-pill px-2 py-1" style="width: fit-content; background-color: #FEF3C7; color: #B45309;">
+        <i class="bi bi-calendar-event me-1"></i> {{ ucwords(str_replace(',', ', ', $item->hari_berlaku)) }}
+    </span>
+@else
+    <span class="text-muted small">Setiap Hari</span>
+@endif
+                                </div>
+                            </td>
                             <td>
                                 <span class="fw-semibold">{{ $item->kuota_terpakai }}</span> / {{ $item->kuota }}
                             </td>
@@ -130,11 +150,29 @@
                                             <div class="row g-3 mb-3">
                                                 <div class="col-6">
                                                     <label class="form-label fw-semibold">Minimal Berat (kg)</label>
-                                                    <input type="number" step="0.1" name="min_berat" class="form-control" value="{{ $item->min_berat }}" min="0" required>
+                                                    <input type="number" step="0.1" name="min_berat" class="form-control" value="{{ $item->min_berat }}" min="1" required>
                                                 </div>
                                                 <div class="col-6">
                                                     <label class="form-label fw-semibold">Kuota Pemakaian</label>
                                                     <input type="number" name="kuota" class="form-control" value="{{ $item->kuota }}" min="1" required>
+                                                </div>
+                                            </div>
+                                            <div class="row g-3 mb-3">
+                                                <div class="col-6">
+                                                    <label class="form-label fw-semibold">Khusus Layanan <span class="text-muted fw-normal small">(Opsional)</span></label>
+                                                    <select name="layanan_id" class="form-select">
+                                                        <option value="">Semua Layanan</option>
+                                                        @foreach($layanans as $layanan)
+                                                            <option value="{{ $layanan->id }}" {{ $item->layanan_id == $layanan->id ? 'selected' : '' }}>
+                                                                {{ $layanan->nama_layanan }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label fw-semibold">Hari Berlaku <span class="text-muted fw-normal small">(Opsional)</span></label>
+                                                    <input type="text" name="hari_berlaku" class="form-control" value="{{ $item->hari_berlaku }}" placeholder="senin,selasa,rabu">
+                                                    <div class="form-text" style="font-size: 11px;">Kosongkan jika setiap hari.</div>
                                                 </div>
                                             </div>
                                             <div class="row g-3 mb-2">
@@ -161,7 +199,7 @@
                         </div>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">Belum ada voucher promo yang dibuat.</td>
+                            <td colspan="8" class="text-center text-muted py-5">Belum ada voucher promo yang dibuat.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -201,11 +239,27 @@
                     <div class="row g-3 mb-3">
                         <div class="col-6">
                             <label class="form-label fw-semibold">Minimal Berat (kg)</label>
-                            <input type="number" step="0.1" name="min_berat" class="form-control" value="3" min="0" required>
+                            <input type="number" step="0.1" name="min_berat" class="form-control" value="3" min="1" required>
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-semibold">Kuota Pemakaian</label>
                             <input type="number" name="kuota" class="form-control" value="50" min="1" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Khusus Layanan <span class="text-muted fw-normal small">(Opsional)</span></label>
+                            <select name="layanan_id" class="form-select">
+                                <option value="">Semua Layanan</option>
+                                @foreach($layanans as $layanan)
+                                    <option value="{{ $layanan->id }}">{{ $layanan->nama_layanan }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Hari Berlaku <span class="text-muted fw-normal small">(Opsional)</span></label>
+                            <input type="text" name="hari_berlaku" class="form-control" placeholder="senin,selasa,rabu">
+                            <div class="form-text" style="font-size: 11px;">Kosongkan jika setiap hari.</div>
                         </div>
                     </div>
                     <div class="row g-3 mb-2">
