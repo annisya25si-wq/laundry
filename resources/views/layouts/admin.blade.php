@@ -25,7 +25,6 @@
             background-color: var(--admin-bg);
             color: #1E293B;
         }
-        /* Dark Navy Sidebar */
         .sidebar-wrapper {
             background-color: var(--admin-dark) !important;
             border-right: none;
@@ -102,7 +101,6 @@
         .sidebar-wrapper .menu .sidebar-item.active > .sidebar-link i {
             color: #FFFFFF !important;
         }
-        /* Top Header Dark Bar */
         #main {
             padding: 0 !important;
             min-height: 100vh;
@@ -121,7 +119,6 @@
             padding: 1.75rem 2rem;
             flex-grow: 1;
         }
-        /* Utilities */
         .bg-admin-pink { background-color: var(--admin-pink) !important; color: #FFFFFF !important; }
         .text-admin-pink { color: var(--admin-pink) !important; }
         .btn-admin-pink {
@@ -257,20 +254,110 @@
                     <h4 class="text-white fw-bold mb-0">@yield('page-title', 'Dashboard Admin')</h4>
                 </div>
                 <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="rounded-circle bg-admin-pink d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px;">
-                            {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
-                        </div>
-                        <span class="small fw-semibold text-white d-none d-sm-inline">{{ auth()->user()->name ?? 'Admin' }}</span>
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle" id="adminProfileDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="color: #FFFFFF;">
+                            <div class="rounded-circle bg-admin-pink d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px;">
+                                {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+                            </div>
+                            <span class="small fw-semibold text-white d-none d-sm-inline">{{ auth()->user()->name ?? 'Admin' }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3" aria-labelledby="adminProfileDropdown" style="min-width: 220px;">
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="fw-bold text-dark">{{ auth()->user()->name ?? 'Admin' }}</div>
+                                <small class="text-muted d-block">{{ auth()->user()->email ?? '-' }}</small>
+                                <span class="badge bg-admin-pink mt-1" style="font-size: 10px;">
+                                    {{ strtoupper(auth()->user()->role ?? 'ADMIN') }}
+                                </span>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="#" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                    <i class="bi bi-person-gear text-secondary"></i>
+                                    <span>Edit Profil</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="{{ route('admin.dashboard') }}">
+                                    <i class="bi bi-speedometer2 text-secondary"></i>
+                                    <span>Dashboard</span>
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item py-2 text-danger fw-semibold d-flex align-items-center gap-2">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        <span>Logout</span>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </header>
             <!-- Area Konten -->
             <div class="admin-content-area">
+                @if(session('success'))
+                    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3" role="alert">
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+                @if($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-3" role="alert">
+                        <ul class="mb-0 ps-3">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
                 @yield('content')
             </div>
         </div>
     </div>
+
+    <!-- Modal Edit Profil Admin -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <form action="{{ route('admin.profile.update') }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-header border-bottom">
+                        <h5 class="modal-title fw-bold" id="editProfileModalLabel">Edit Profil Admin</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Nama Admin</label>
+                            <input type="text" name="name" class="form-control rounded-3" value="{{ auth()->user()->name ?? '' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Email</label>
+                            <input type="email" name="email" class="form-control rounded-3" value="{{ auth()->user()->email ?? '' }}" required>
+                        </div>
+                        <hr class="my-3">
+                        <small class="text-muted d-block mb-2">Kosongkan password jika tidak ingin mengganti.</small>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Password Baru</label>
+                            <input type="password" name="password" class="form-control rounded-3" placeholder="Minimal 6 karakter">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold small">Konfirmasi Password Baru</label>
+                            <input type="password" name="password_confirmation" class="form-control rounded-3" placeholder="Ulangi password baru">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-admin-pink rounded-3">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="{{ asset('admin/assets/vendors/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
     <script src="{{ asset('admin/assets/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('admin/assets/js/main.js') }}"></script>

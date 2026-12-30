@@ -54,6 +54,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/pelanggan/{id}', [AdminPelangganController::class, 'destroy'])->name('pelanggan.destroy');
 
     Route::get('/laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
+    Route::put('/profil', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
+    
 });
 
 // Route Khusus Pelanggan
