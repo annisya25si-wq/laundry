@@ -31,6 +31,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            transition: left 0.3s ease;
         }
         .sidebar-brand-box {
             padding: 2rem 1.5rem 1.25rem;
@@ -106,6 +107,16 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            transition: margin-left 0.3s ease;
+        }
+        /* Toggle sidebar di layar desktop */
+        @media (min-width: 1200px) {
+            body.sidebar-collapsed #sidebar .sidebar-wrapper {
+                left: -300px !important;
+            }
+            body.sidebar-collapsed #main {
+                margin-left: 0 !important;
+            }
         }
         .admin-topbar {
             background-color: var(--admin-dark);
@@ -114,6 +125,54 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+        }
+        /* Tombol Hamburger Profesional (3 garis animasi) */
+        .btn-hamburger {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 0;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+        .btn-hamburger:hover {
+            background-color: var(--admin-pink);
+            border-color: var(--admin-pink);
+        }
+        .btn-hamburger .bar {
+            display: block;
+            width: 18px;
+            height: 2px;
+            background-color: #FFFFFF;
+            border-radius: 99px;
+            transition: all 0.25s ease;
+        }
+        /* Saat sidebar TERTUTUP di desktop, garis tetap rapi 3 baris */
+        body.sidebar-collapsed .btn-hamburger .bar:nth-child(1) { transform: none; }
+        body.sidebar-collapsed .btn-hamburger .bar:nth-child(2) { opacity: 1; transform: none; }
+        body.sidebar-collapsed .btn-hamburger .bar:nth-child(3) { transform: none; }
+
+        /* Saat sidebar TERBUKA di desktop, animasi jadi ikon panah kiri minimalis */
+        @media (min-width: 1200px) {
+            body:not(.sidebar-collapsed) .btn-hamburger.is-desktop .bar:nth-child(1) {
+                width: 12px;
+                transform: translate(-3px, 2px) rotate(-40deg);
+            }
+            body:not(.sidebar-collapsed) .btn-hamburger.is-desktop .bar:nth-child(2) {
+                width: 18px;
+            }
+            body:not(.sidebar-collapsed) .btn-hamburger.is-desktop .bar:nth-child(3) {
+                width: 12px;
+                transform: translate(-3px, -2px) rotate(40deg);
+            }
         }
         .admin-content-area {
             padding: 1.75rem 2rem;
@@ -229,6 +288,12 @@
                                     <span>Laporan</span>
                                 </a>
                             </li>
+                            <li class="sidebar-item {{ request()->routeIs('admin.pengaturan.*') ? 'active' : '' }}">
+                                <a href="{{ Route::has('admin.pengaturan.index') ? route('admin.pengaturan.index') : '#' }}" class="sidebar-link">
+                                    <i class="bi bi-gear-fill"></i>
+                                    <span>Pengaturan</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -248,8 +313,15 @@
             <!-- Topbar Dark Navy -->
             <header class="admin-topbar">
                 <div class="d-flex align-items-center gap-3">
-                    <a href="#" class="burger-btn d-block d-xl-none text-white">
-                        <i class="bi bi-justify fs-3"></i>
+                    <button type="button" id="desktopBurgerBtn" class="btn-hamburger is-desktop d-none d-xl-inline-flex" aria-label="Toggle Sidebar" title="Tutup / Buka Sidebar">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </button>
+                    <a href="#" class="burger-btn btn-hamburger d-inline-flex d-xl-none" aria-label="Menu" title="Menu">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
                     </a>
                     <h4 class="text-white fw-bold mb-0">@yield('page-title', 'Dashboard Admin')</h4>
                 </div>
@@ -361,6 +433,22 @@
     <script src="{{ asset('admin/assets/vendors/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
     <script src="{{ asset('admin/assets/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('admin/assets/js/main.js') }}"></script>
+    <script>
+        const desktopBurgerBtn = document.getElementById('desktopBurgerBtn');
+        // Ingat posisi sidebar terakhir (terbuka / tertutup)
+        if (localStorage.getItem('sidebar_collapsed') === 'true') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+        if (desktopBurgerBtn) {
+            desktopBurgerBtn.addEventListener('click', () => {
+                document.body.classList.toggle('sidebar-collapsed');
+                localStorage.setItem(
+                    'sidebar_collapsed',
+                    document.body.classList.contains('sidebar-collapsed')
+                );
+            });
+        }
+    </script>
     @stack('scripts')
 </body>
-</html>
+</html>8

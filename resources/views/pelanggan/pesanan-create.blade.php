@@ -112,35 +112,62 @@
                     <small class="text-muted">Berat final akan ditimbang ulang oleh petugas saat drop-off di outlet.</small>
                 </div>
 
+                @php
+                    // Filter hanya voucher yang masih aktif, belum kedaluwarsa, dan kuotanya tersisa
+                    $voucherAktif = $vouchers->filter(function ($v) {
+                        $belumExpired = empty($v->tanggal_berakhir) || \Carbon\Carbon::parse($v->tanggal_berakhir)->endOfDay()->gte(now());
+                        $masihAdaKuota = ($v->kuota - ($v->kuota_terpakai ?? 0)) > 0;
+                        return $v->status === 'aktif' && $belumExpired && $masihAdaKuota;
+                    });
+                @endphp
+
                 <div class="mb-4">
                     <label class="form-label fw-semibold">Kode Voucher Promo (Opsional)</label>
                     <input type="text" name="kode_voucher" id="kode_voucher"
                            class="form-control form-control-lg rounded-3 text-uppercase"
                            placeholder="CONTOH: ECLATBARU" value="{{ old('kode_voucher', request('voucher')) }}">
 
-                    @if($vouchers->count() > 0)
+                    @if($voucherAktif->count() > 0)
                         <div class="mt-2 d-flex flex-wrap align-items-center gap-2">
                             <small class="text-muted">Klik promo tersedia:</small>
-                            @foreach($vouchers as $v)
+                            @foreach($voucherAktif as $v)
                                 @php
-                                    $minBeratRaw = $v->min_berat ?? $v->minimal_berat ?? 3;
-                                    $minBeratLabel = rtrim(rtrim(number_format($minBeratRaw, 2, '.', ''), '0'), '.') ?: 0;
+                                    $minBeratRaw = (float) ($v->min_berat ?? 0);
+                                    $minBeratLabel = rtrim(rtrim(number_format($minBeratRaw, 2, '.', ''), '0'), '.') ?: '0';
+                                    $minTransaksiRaw = (float) ($v->min_transaksi ?? $v->minimal_transaksi ?? 0);
+
+                                    // Susun teks syarat singkat yang rapi
+                                    $syaratChip = [];
+                                    if ($minBeratRaw > 0) {
+                                        $syaratChip[] = "Min. {$minBeratLabel} kg";
+                                    }
+                                    if ($minTransaksiRaw > 0) {
+                                        $syaratChip[] = "Min. Rp " . number_format($minTransaksiRaw, 0, ',', '.');
+                                    }
+                                    if ($v->khusus_pelanggan_baru) {
+                                        $syaratChip[] = "Pelanggan Baru";
+                                    }
+                                    if (!empty($v->min_transaksi_selesai)) {
+                                        $syaratChip[] = "Min. {$v->min_transaksi_selesai}x Selesai";
+                                    }
+                                    if (!empty($v->hari_berlaku)) {
+                                        $syaratChip[] = ucwords(str_replace(',', ', ', $v->hari_berlaku));
+                                    }
+                                    $labelSyarat = count($syaratChip) > 0 ? implode(' • ', $syaratChip) : 'Semua Transaksi';
                                 @endphp
                                 <button type="button"
                                         class="badge border-0 bg-pink-soft text-pink px-3 py-2 rounded-pill btn-pilih-voucher"
                                         data-kode="{{ $v->kode_voucher }}"
                                         data-tipe="{{ $v->tipe_diskon ?? 'nominal' }}"
                                         data-nilai="{{ $v->nilai_diskon }}"
-                                        data-min="{{ $v->minimal_transaksi ?? 0 }}"
+                                        data-min="{{ $minTransaksiRaw }}"
                                         data-minberat="{{ $minBeratRaw }}"
                                         data-layanan-id="{{ $v->layanan_id ?? '' }}"
                                         data-layanan-nama="{{ $v->layanan->nama_layanan ?? '' }}"
-                                        data-hari="{{ $v->hari_berlaku ?? '' }}">
+                                        data-hari="{{ $v->hari_berlaku ?? '' }}"
+                                        data-syarat="{{ $labelSyarat }}">
                                     <i class="bi bi-ticket-perforated me-1"></i>
-                                    {{ $v->kode_voucher }} (Min. {{ $minBeratLabel }} kg)
-                                    @if($v->hari_berlaku)
-                                        • {{ ucwords(str_replace(',', ', ', $v->hari_berlaku)) }}
-                                    @endif
+                                    {{ $v->kode_voucher }} ({{ $labelSyarat }})
                                 </button>
                             @endforeach
                         </div>
@@ -155,7 +182,7 @@
             </div>
         </div>
 
-        <!-- Kolom Kanan: Ringkasan & Validasi Minimal Berat Voucher -->
+        <!-- Kolom Kanan: Ringkasan & Validasi Voucher -->
         <div class="col-lg-5">
             <div class="card-pink p-4 p-md-5 sticky-top" style="top: 24px;">
                 <h5 class="fw-bold mb-4"><i class="bi bi-receipt text-pink me-2"></i>Ringkasan Pesanan</h5>
@@ -173,7 +200,7 @@
                     <span class="fw-semibold" id="ringkasanSubtotal">Rp 0</span>
                 </div>
 
-                <!-- Baris Potongan Voucher + Syarat Minimal Berat -->
+                <!-- Baris Potongan Voucher + Syarat -->
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
                         <span class="text-success">Potongan Voucher</span>
@@ -203,7 +230,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-pink btn-lg w-100 py-3 mb-2">
-                    Konfirmasi & Dapatkan Kode Pesanan
+                    Konfirmasi Pesanan
                 </button>
                 <a href="{{ route('pelanggan.dashboard') }}" class="btn btn-light w-100 py-2 rounded-3 text-muted">
                     Batal
@@ -224,6 +251,7 @@
     const infoSyaratVoucher = document.getElementById('infoSyaratVoucher');
 
     const namaHariIni = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'][new Date().getDay()];
+    const MAX_DISKON_PERSEN = 20000;
     let activeVoucher = null;
 
     function formatRupiah(angka) {
@@ -240,10 +268,11 @@
             tipe: btn.dataset.tipe,
             nilai: parseFloat(btn.dataset.nilai || 0),
             min: parseFloat(btn.dataset.min || 0),
-            minBerat: parseFloat(btn.dataset.minberat || 3),
+            minBerat: parseFloat(btn.dataset.minberat || 0),
             layananId: btn.dataset.layananId || '',
             layananNama: btn.dataset.layananNama || '',
-            hari: (btn.dataset.hari || '').toLowerCase()
+            hari: (btn.dataset.hari || '').toLowerCase(),
+            syarat: btn.dataset.syarat || ''
         };
     }
 
@@ -260,8 +289,8 @@
         alertMinimalBerat.classList.add('d-none');
 
         if (activeVoucher) {
-            const minBerat = activeVoucher.minBerat || 3;
-            let infoTambahan = `Kode ${activeVoucher.kode} (Min. ${minBerat} ${satuan})`;
+            const minBerat = activeVoucher.minBerat || 0;
+            let infoTambahan = `Kode ${activeVoucher.kode} (${activeVoucher.syarat})`;
             if (activeVoucher.layananNama) infoTambahan += ` • Khusus ${activeVoucher.layananNama}`;
             infoSyaratVoucher.innerText = infoTambahan;
 
@@ -276,17 +305,17 @@
             if (alertMinimalBerat.classList.contains('d-none') && activeVoucher.layananId && layananId && String(activeVoucher.layananId) !== String(layananId)) {
                 alertMinimalBerat.classList.remove('d-none');
                 teksMinimalBerat.innerText = `Voucher ${activeVoucher.kode} hanya berlaku untuk layanan ${activeVoucher.layananNama}.`;
-            } else if (alertMinimalBerat.classList.contains('d-none') && jumlah < minBerat) {
+            } else if (alertMinimalBerat.classList.contains('d-none') && minBerat > 0 && jumlah < minBerat) {
                 alertMinimalBerat.classList.remove('d-none');
                 teksMinimalBerat.innerText = `Berat masih ${jumlah} ${satuan}. Tambah hingga minimal ${minBerat} ${satuan} untuk mengaktifkan voucher ${activeVoucher.kode}.`;
-            } else if (alertMinimalBerat.classList.contains('d-none') && subtotal < activeVoucher.min) {
+            } else if (alertMinimalBerat.classList.contains('d-none') && activeVoucher.min > 0 && subtotal < activeVoucher.min) {
                 alertMinimalBerat.classList.remove('d-none');
                 teksMinimalBerat.innerText = `Minimal transaksi untuk voucher ${activeVoucher.kode} adalah ${formatRupiah(activeVoucher.min)}.`;
             } else if (alertMinimalBerat.classList.contains('d-none')) {
                 if (activeVoucher.tipe === 'persen') {
-                    diskon = (subtotal * activeVoucher.nilai) / 100;
+                    diskon = Math.min((subtotal * activeVoucher.nilai) / 100, MAX_DISKON_PERSEN);
                 } else {
-                    diskon = activeVoucher.nilai;
+                    diskon = Math.min(activeVoucher.nilai, subtotal);
                 }
             }
         } else {

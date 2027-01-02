@@ -1,9 +1,20 @@
+@php
+    use App\Models\Pengaturan;
+
+    $namaOutlet = Pengaturan::getValue('nama_outlet', 'Éclat Laundry');
+    $waDisplay  = Pengaturan::getValue('whatsapp', '+62 812-3333-7890');
+    $waNumber   = preg_replace('/[^0-9]/', '', $waDisplay);
+    if (str_starts_with($waNumber, '0')) {
+        $waNumber = '62' . substr($waNumber, 1);
+    }
+    $emailKontak = Pengaturan::getValue('email_kontak', 'haloeclatlaundry@gmail.com');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Éclat Laundry — Pakaian Bersih, Wangi & Rapi Tanpa Antre</title>
+    <title>{{ $namaOutlet }} — {{ Pengaturan::getValue('hero_title', 'Pakaian Bersih, Wangi & Rapi') }} {{ Pengaturan::getValue('hero_title_highlight', 'Tanpa Antre.') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -64,8 +75,10 @@
             color: #2D3142;
             transition: color 0.2s;
         }
-        .navbar .nav-link:hover {
-            color: var(--pink-primary);
+        .navbar .nav-link:hover,
+        .navbar .nav-link.active {
+            color: var(--pink-primary) !important;
+            font-weight: 600;
         }
         /* Split Hero Section (Latar Gambar Separuh Kanan) */
         .hero-section {
@@ -216,18 +229,18 @@
     <nav class="navbar navbar-expand-lg sticky-top py-3">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-4 text-pink" href="#beranda">
-                <i class="bi bi-stars"></i> Éclat Laundry
+                <i class="bi bi-stars"></i> {{ $namaOutlet }}
             </a>
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navMenu">
                 <ul class="navbar-nav mx-auto gap-lg-3 fw-medium">
-                    <li class="nav-item"><a class="nav-link fw-semibold text-pink" href="#beranda">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#cara-pesan">Cara Kerja</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#layanan">Daftar Layanan</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#galeri">Fasilitas Outlet</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#promo">Promo Voucher</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#beranda">Beranda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#cara-pesan">Cara Pesan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#layanan">Layanan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#galeri">Fasilitas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#promo">Voucher</a></li>
                 </ul>
                 <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
                     @auth
@@ -258,13 +271,14 @@
             <div class="row align-items-end g-4">
                 <div class="col-lg-6 pe-lg-5">
                     <div class="hero-badge mb-3">
-                        <i class="bi bi-bag-check-fill"></i> Online Booking • Drop-off & Pick-up Outlet
+                        <i class="bi bi-bag-check-fill"></i> {{ Pengaturan::getValue('hero_badge', 'Online Booking • Drop-off & Pick-up Outlet') }}
                     </div>
                     <h1 class="display-5 fw-bold mb-3 lh-sm">
-                        Pakaian Bersih, Wangi & Rapi <span class="text-pink">Tanpa Antre.</span>
+                        {{ Pengaturan::getValue('hero_title', 'Pakaian Bersih, Wangi & Rapi') }}
+                        <span class="text-pink">{{ Pengaturan::getValue('hero_title_highlight', 'Tanpa Antre.') }}</span>
                     </h1>
                     <p class="text-muted fs-6 mb-4 lh-lg">
-                        Pesan layanan laundry dari rumah, tunjukkan <strong>Kode Pesanan</strong> saat menyerahkan cucian ke outlet kami, dan pantau status cucian Anda secara <em>real-time</em> sebelum datang mengambilnya.
+                        {{ Pengaturan::getValue('hero_subtitle', 'Pesan layanan laundry dari rumah, tunjukkan Kode Pesanan saat menyerahkan cucian ke outlet kami, dan pantau status cucian Anda secara real-time sebelum datang mengambilnya.') }}
                     </p>
                     <div class="d-flex flex-wrap gap-3">
                         @auth
@@ -287,11 +301,11 @@
                                 <i class="bi bi-shield-check"></i>
                             </div>
                             <div>
-                                <h6 class="fw-bold mb-0">1 Mesin 1 Pelanggan</h6>
-                                <small class="text-muted">Higienis, pakaian tidak tercampur & pewangi tahan lama</small>
+                                <h6 class="fw-bold mb-0">{{ Pengaturan::getValue('hero_card_title', '1 Mesin 1 Pelanggan') }}</h6>
+                                <small class="text-muted">{{ Pengaturan::getValue('hero_card_subtitle', 'Higienis, pakaian tidak tercampur & pewangi tahan lama') }}</small>
                             </div>
                         </div>
-                        <span class="badge bg-pink-soft text-pink rounded-pill px-3 py-2">100% Higienis</span>
+                        <span class="badge bg-pink-soft text-pink rounded-pill px-3 py-2">{{ Pengaturan::getValue('hero_card_badge', '100% Higienis') }}</span>
                     </div>
                 </div>
             </div>
@@ -305,11 +319,11 @@
                         <i class="bi bi-shield-check"></i>
                     </div>
                     <div>
-                        <h6 class="fw-bold mb-0">1 Mesin 1 Pelanggan</h6>
-                        <small class="text-muted">Higienis & pewangi tahan lama</small>
+                        <h6 class="fw-bold mb-0">{{ Pengaturan::getValue('hero_card_title', '1 Mesin 1 Pelanggan') }}</h6>
+                        <small class="text-muted">{{ Pengaturan::getValue('hero_card_subtitle', 'Higienis & pewangi tahan lama') }}</small>
                     </div>
                 </div>
-                <span class="badge bg-pink-soft text-pink rounded-pill px-3 py-2">100% Higienis</span>
+                <span class="badge bg-pink-soft text-pink rounded-pill px-3 py-2">{{ Pengaturan::getValue('hero_card_badge', '100% Higienis') }}</span>
             </div>
         </div>
     </section>
@@ -319,8 +333,8 @@
         <div class="container py-3">
             <div class="text-center mb-5">
                 <span class="text-pink fw-semibold small text-uppercase">Alur Praktis di Outlet</span>
-                <h2 class="fw-bold mt-1">4 Langkah Mudah Mencuci</h2>
-                <p class="text-muted">Cukup booking dari rumah, antar ke outlet, dan ambil saat sudah selesai</p>
+                <h2 class="fw-bold mt-1">{{ Pengaturan::getValue('cara_pesan_title', '4 Langkah Mudah Mencuci') }}</h2>
+                <p class="text-muted">{{ Pengaturan::getValue('cara_pesan_subtitle', 'Cukup booking dari rumah, antar ke outlet, dan ambil saat sudah selesai') }}</p>
             </div>
             <div class="row g-4">
                 <div class="col-md-6 col-lg-3">
@@ -340,7 +354,7 @@
                             <span class="fw-bold text-pink fs-4 opacity-50">02</span>
                         </div>
                         <h6 class="fw-bold">Serahkan ke Outlet</h6>
-                        <p class="text-muted small mb-0">Datang ke outlet Éclat Laundry dan tunjukkan Kode Pesanan Anda ke petugas.</p>
+                        <p class="text-muted small mb-0">Datang ke outlet {{ $namaOutlet }} dan tunjukkan Kode Pesanan Anda ke petugas.</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
@@ -372,8 +386,8 @@
         <div class="container py-4">
             <div class="text-center mb-5">
                 <span class="text-pink fw-semibold small text-uppercase">Katalog Layanan</span>
-                <h2 class="fw-bold mt-1">Pilihan Perawatan Pakaian Terbaik</h2>
-                <p class="text-muted">Harga transparan per kilogram maupun per satuan item</p>
+                <h2 class="fw-bold mt-1">{{ Pengaturan::getValue('layanan_title', 'Pilihan Perawatan Pakaian Terbaik') }}</h2>
+                <p class="text-muted">{{ Pengaturan::getValue('layanan_subtitle', 'Harga transparan per kilogram maupun per satuan item') }}</p>
             </div>
             @php
                 // Daftar gambar layanan dari folder public/guest/assets/img/bg/
@@ -427,8 +441,8 @@
         <div class="container py-3">
             <div class="text-center mb-5">
                 <span class="text-pink fw-semibold small text-uppercase">Standar Kualitas Kami</span>
-                <h2 class="fw-bold mt-1">Bersih, Terawat & Profesional</h2>
-                <p class="text-muted">Setiap pakaian ditangani dengan mesin modern dan proses penyetrikaan uap higienis</p>
+                <h2 class="fw-bold mt-1">{{ Pengaturan::getValue('fasilitas_title', 'Bersih, Terawat & Profesional') }}</h2>
+                <p class="text-muted">{{ Pengaturan::getValue('fasilitas_subtitle', 'Setiap pakaian ditangani dengan mesin modern dan proses penyetrikaan uap higienis') }}</p>
             </div>
             <div class="row g-4">
                 <div class="col-md-4">
@@ -456,16 +470,23 @@
         </div>
     </section>
 
-<!-- Promo Voucher -->
+    <!-- Promo Voucher -->
+    @php
+        $voucherAktif = $vouchers->filter(function ($v) {
+            $belumExpired = empty($v->tanggal_berakhir) || \Carbon\Carbon::parse($v->tanggal_berakhir)->endOfDay()->gte(now());
+            $masihAdaKuota = ($v->kuota - ($v->kuota_terpakai ?? 0)) > 0;
+            return ($v->status ?? 'aktif') === 'aktif' && $belumExpired && $masihAdaKuota;
+        });
+    @endphp
     <section id="promo" class="py-5 bg-pink-soft">
         <div class="container py-4">
             <div class="text-center mb-5">
                 <span class="text-pink fw-semibold small text-uppercase">Penawaran Spesial</span>
-                <h2 class="fw-bold mt-1">Voucher Diskon Pelanggan</h2>
-                <p class="text-muted">Gunakan kode voucher saat membuat pesanan online untuk potongan harga langsung</p>
+                <h2 class="fw-bold mt-1">{{ Pengaturan::getValue('voucher_title', 'Voucher Diskon Pelanggan') }}</h2>
+                <p class="text-muted">{{ Pengaturan::getValue('voucher_subtitle', 'Gunakan kode voucher saat membuat pesanan online untuk potongan harga langsung') }}</p>
             </div>
             <div class="row g-4 justify-content-center">
-                @forelse($vouchers as $voucher)
+                @forelse($voucherAktif as $voucher)
                     @php
                         $minBerat = $voucher->minimal_berat ?? $voucher->min_berat ?? 0;
                     @endphp
@@ -486,7 +507,7 @@
                                 @endif
 
                                 @if(!empty($voucher->tanggal_berakhir))
-                                    • Berlaku s/d {{ \Carbon\Carbon::parse($voucher->tanggal_berakhir)->format('d M Y') }}
+                                    - Berlaku s/d {{ \Carbon\Carbon::parse($voucher->tanggal_berakhir)->format('d M Y') }}
                                 @endif
                             </p>
                             <div class="d-flex align-items-center justify-content-between pt-2 border-top border-white border-opacity-25">
@@ -504,20 +525,20 @@
         </div>
     </section>
 
-    <!-- Footer Informasi Outlet & Kontak (Opsi 1: 2 Kolom Bersih) -->
+    <!-- Footer Informasi Outlet & Kontak -->
     <footer class="bg-white border-top pt-5 pb-4" style="border-color: var(--pink-border) !important;">
         <div class="container">
             <div class="row g-4 justify-content-between align-items-center">
                 <!-- Kolom Kiri: Brand & Jam Operasional -->
                 <div class="col-lg-5 col-md-6">
                     <a href="#beranda" class="text-decoration-none d-inline-flex align-items-center gap-2 fs-4 fw-bold text-pink mb-3">
-                        <i class="bi bi-stars"></i> Éclat Laundry
+                        <i class="bi bi-stars"></i> {{ $namaOutlet }}
                     </a>
                     <p class="text-muted small mb-3" style="line-height: 1.7;">
-                        Layanan laundry modern berbasis <em>online booking</em> dengan standar <strong>1 Mesin 1 Pelanggan</strong>. Antar cucian ke outlet tanpa antre, pantau progres secara <em>real-time</em>, dan ambil saat sudah rapi & wangi.
+                        {{ Pengaturan::getValue('footer_desc', 'Layanan laundry modern berbasis online booking dengan standar 1 Mesin 1 Pelanggan. Antar cucian ke outlet tanpa antre, pantau progres secara real-time, dan ambil saat sudah rapi & wangi.') }}
                     </p>
                     <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill small fw-semibold bg-pink-soft text-pink">
-                        <i class="bi bi-clock-fill"></i> Buka Setiap Hari: 07.00 – 21.00 WIB
+                        <i class="bi bi-clock-fill"></i> {{ Pengaturan::getValue('jam_buka', 'Buka Setiap Hari: 07.00 – 21.00 WIB') }}
                     </div>
                 </div>
 
@@ -530,18 +551,29 @@
                                 <i class="bi bi-geo-alt-fill"></i>
                             </div>
                             <div>
-                                <span class="fw-semibold text-dark small d-block">Outlet Utama Éclat Laundry</span>
-                                <span class="text-muted small">Jl. Melati Indah No. 24, Kec. Sukajadi, Kota Pekanbaru (Samping Apotek Sehat)</span>
+                                <span class="fw-semibold text-dark small d-block">{{ Pengaturan::getValue('lokasi_title', 'Outlet Utama Éclat Laundry') }}</span>
+                                <span class="text-muted small">{{ Pengaturan::getValue('alamat', 'Jl. Melati Indah, Kota Pekanbaru') }}</span>
                             </div>
                         </div>
-                        <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-3 mb-3">
                             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-pink-soft text-pink" style="width: 36px; height: 36px;">
                                 <i class="bi bi-whatsapp"></i>
                             </div>
                             <div>
-                                <span class="fw-semibold text-dark small d-block">WhatsApp Admin Outlet</span>
-                                <a href="https://wa.me/6281234567890" target="_blank" class="text-decoration-none small fw-semibold text-pink">
-                                    +62 812-3456-7890 (Chat Admin)
+                                <span class="fw-semibold text-dark small d-block">WhatsApp</span>
+                                <a href="https://wa.me/{{ $waNumber }}" target="_blank" class="text-decoration-none small fw-semibold text-pink">
+                                    {{ $waDisplay }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-pink-soft text-pink" style="width: 36px; height: 36px;">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            <div>
+                                <span class="fw-semibold text-dark small d-block">Email</span>
+                                <a href="mailto:{{ $emailKontak }}" class="text-decoration-none small fw-semibold text-pink">
+                                    {{ $emailKontak }}
                                 </a>
                             </div>
                         </div>
@@ -552,12 +584,39 @@
             <hr class="my-4" style="border-color: var(--pink-border);">
 
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
-                <span>&copy; {{ date('Y') }} <strong>Éclat Laundry</strong>. All rights reserved.</span>
-                <span>Sistem Drop-off & Pick-up Mandiri</span>
+                <span>{{ Pengaturan::getValue('footer_copyright', '© ' . date('Y') . ' ' . $namaOutlet . '. All rights reserved.') }}</span>
+                <span>{{ Pengaturan::getValue('footer_tagline', 'Sistem Drop-off & Pick-up Mandiri') }}</span>
             </div>
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const sections = document.querySelectorAll("section[id]");
+            const navLinks = document.querySelectorAll(".navbar .nav-link");
+
+            function updateActiveLink() {
+                let current = "beranda";
+
+                sections.forEach((section) => {
+                    const sectionTop = section.offsetTop - 120;
+                    if (window.scrollY >= sectionTop) {
+                        current = section.getAttribute("id");
+                    }
+                });
+
+                navLinks.forEach((link) => {
+                    link.classList.remove("active");
+                    if (link.getAttribute("href") === "#" + current) {
+                        link.classList.add("active");
+                    }
+                });
+            }
+
+            window.addEventListener("scroll", updateActiveLink);
+            updateActiveLink();
+        });
+    </script>
 </body>
 </html>

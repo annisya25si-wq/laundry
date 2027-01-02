@@ -137,15 +137,31 @@
                 || (!empty($v->tanggal_berakhir) && \Carbon\Carbon::parse($v->tanggal_berakhir)->endOfDay()->lt(now()))
                 || (isset($v->kuota) && ($v->kuota - ($v->kuota_terpakai ?? 0)) <= 0);
 
-            $minBerat = $v->min_berat ?? 3;
+            $minBerat = $v->min_berat ?? 0;
             $minBeratLabel = rtrim(rtrim(number_format($minBerat, 2, '.', ''), '0'), '.') ?: 0;
             $sisaKuota = max(0, ($v->kuota ?? 0) - ($v->kuota_terpakai ?? 0));
 
-            // Jika pelanggan punya cucian aktif tapi beratnya di bawah syarat minimal voucher
-            $belumMemenuhiSyarat = !$isExpired
-                && !is_null($beratCucianSaatIni)
-                && $beratCucianSaatIni > 0
-                && $beratCucianSaatIni < $minBerat;
+            // Cek semua syarat pelanggan
+            $alasanBelumMemenuhi = [];
+
+            if (!$isExpired) {
+                // 1. Cek Khusus Pelanggan Baru
+                if ($v->khusus_pelanggan_baru && isset($isPelangganBaru) && !$isPelangganBaru) {
+                    $alasanBelumMemenuhi[] = 'Khusus pelanggan baru (transaksi pertama).';
+                }
+
+                // 2. Cek Minimal Transaksi Selesai (Loyalitas)
+                if ($v->min_transaksi_selesai && isset($jumlahSelesai) && $jumlahSelesai < $v->min_transaksi_selesai) {
+                    $alasanBelumMemenuhi[] = "Selesaikan {$v->min_transaksi_selesai} transaksi untuk membuka voucher ini (progres: {$jumlahSelesai}/{$v->min_transaksi_selesai}).";
+                }
+
+                // 3. Cek Berat Cucian Aktif saat ini
+                if ($minBerat > 0 && !is_null($beratCucianSaatIni) && $beratCucianSaatIni > 0 && $beratCucianSaatIni < $minBerat) {
+                    $alasanBelumMemenuhi[] = "Tambah cucian untuk memakai voucher ini (minimal {$minBeratLabel} kg).";
+                }
+            }
+
+            $belumMemenuhiSyarat = count($alasanBelumMemenuhi) > 0;
         @endphp
 
         <div class="col-lg-6">
@@ -175,7 +191,12 @@
                         </h6>
 
                         <p class="small text-muted mb-0">
-                            Min. cucian {{ $minBeratLabel }} kg
+                            @if($minBerat > 0)
+                                Min. cucian {{ $minBeratLabel }} kg
+                            @else
+                                Tanpa min. berat
+                            @endif
+
                             @if($isExpired)
                                 @if(!empty($v->tanggal_berakhir))
                                     • berakhir {{ \Carbon\Carbon::parse($v->tanggal_berakhir)->format('d-m-Y') }}
@@ -188,7 +209,7 @@
                             @endif
                         </p>
 
-                        @if($v->layanan || $v->hari_berlaku)
+                        @if($v->layanan || $v->hari_berlaku || $v->min_transaksi || $v->khusus_pelanggan_baru || $v->min_transaksi_selesai)
                             <div class="d-flex flex-wrap gap-1 mt-2">
                                 @if($v->layanan)
                                     <span class="badge bg-info-subtle text-info-emphasis badge-syarat">
@@ -198,6 +219,21 @@
                                 @if($v->hari_berlaku)
                                     <span class="badge bg-warning-subtle text-warning-emphasis badge-syarat">
                                         <i class="bi bi-calendar-event me-1"></i>{{ ucwords(str_replace(',', ', ', $v->hari_berlaku)) }}
+                                    </span>
+                                @endif
+                                @if($v->min_transaksi)
+                                    <span class="badge bg-success-subtle text-success-emphasis badge-syarat">
+                                        <i class="bi bi-cash-stack me-1"></i>Min. Rp {{ number_format($v->min_transaksi, 0, ',', '.') }}
+                                    </span>
+                                @endif
+                                @if($v->khusus_pelanggan_baru)
+                                    <span class="badge badge-syarat" style="background-color: #F3E8FF; color: #7E22CE;">
+                                        <i class="bi bi-person-plus-fill me-1"></i>Pelanggan Baru
+                                    </span>
+                                @endif
+                                @if($v->min_transaksi_selesai)
+                                    <span class="badge badge-syarat" style="background-color: #FCE7F3; color: #BE185D;">
+                                        <i class="bi bi-award-fill me-1"></i>Min. {{ $v->min_transaksi_selesai }}x Selesai
                                     </span>
                                 @endif
                             </div>
@@ -221,7 +257,9 @@
 
                 @if($belumMemenuhiSyarat)
                     <div class="mt-2 pt-2 border-top border-light">
-                        <small class="text-muted">Tambah cucian untuk memakai voucher ini (minimal {{ $minBeratLabel }} kg).</small>
+                        @foreach($alasanBelumMemenuhi as $alasan)
+                            <small class="text-muted d-block"><i class="bi bi-info-circle me-1"></i>{{ $alasan }}</small>
+                        @endforeach
                     </div>
                 @endif
             </div>

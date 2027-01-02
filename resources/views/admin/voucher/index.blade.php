@@ -26,7 +26,7 @@
     <div class="card-header bg-white border-0 pt-4 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <h5 class="fw-bold mb-1">Daftar Voucher Promo</h5>
-            <p class="text-muted small mb-0">Kelola kode promo, besaran diskon, minimal berat cucian, syarat layanan/hari, dan kuota pemakaian.</p>
+            <p class="text-muted small mb-0">Kelola kode promo, besaran diskon, minimal berat/transaksi, syarat pelanggan, layanan/hari, dan kuota pemakaian.</p>
         </div>
         <button type="button" class="btn btn-admin-pink px-4 py-2 rounded-3" data-bs-toggle="modal" data-bs-target="#modalTambahVoucher">
             <i class="bi bi-plus-lg me-1"></i> Tambah Voucher
@@ -62,28 +62,51 @@
                             <td class="fw-bold text-admin-pink">
                                 @if($item->tipe_diskon === 'persen')
                                     {{ (int) $item->nilai_diskon }}%
+                                    <div class="text-muted fw-normal" style="font-size: 11px;">Maks. Rp 20.000</div>
                                 @else
                                     Rp {{ number_format($item->nilai_diskon, 0, ',', '.') }}
                                 @endif
                             </td>
-                            <td>{{ rtrim(rtrim(number_format($item->min_berat, 2, '.', ''), '0'), '.') ?: 0 }} kg</td>
+                            <td>
+                                @if($item->min_berat > 0)
+                                    {{ rtrim(rtrim(number_format($item->min_berat, 2, '.', ''), '0'), '.') }} kg
+                                @else
+                                    <span class="text-muted small">Bebas</span>
+                                @endif
+                            </td>
                             <td>
                                 <div class="d-flex flex-column gap-1">
                                     @if($item->layanan)
-    <span class="badge rounded-pill px-2 py-1" style="width: fit-content; background-color: #E0F2FE; color: #0369A1;">
-        <i class="bi bi-tag-fill me-1"></i> {{ $item->layanan->nama_layanan }}
-    </span>
-@else
-    <span class="text-muted small">Semua Layanan</span>
-@endif
+                                        <span class="badge rounded-pill px-2 py-1" style="width: fit-content; background-color: #E0F2FE; color: #0369A1;">
+                                            <i class="bi bi-tag-fill me-1"></i> {{ $item->layanan->nama_layanan }}
+                                        </span>
+                                    @else
+                                        <span class="text-muted small">Semua Layanan</span>
+                                    @endif
 
-@if($item->hari_berlaku)
-    <span class="badge rounded-pill px-2 py-1" style="width: fit-content; background-color: #FEF3C7; color: #B45309;">
-        <i class="bi bi-calendar-event me-1"></i> {{ ucwords(str_replace(',', ', ', $item->hari_berlaku)) }}
-    </span>
-@else
-    <span class="text-muted small">Setiap Hari</span>
-@endif
+                                    @if($item->hari_berlaku)
+                                        <span class="badge rounded-pill px-2 py-1" style="width: fit-content; background-color: #FEF3C7; color: #B45309;">
+                                            <i class="bi bi-calendar-event me-1"></i> {{ ucwords(str_replace(',', ', ', $item->hari_berlaku)) }}
+                                        </span>
+                                    @endif
+
+                                    @if($item->min_transaksi)
+                                        <span class="badge rounded-pill px-2 py-1" style="width: fit-content; background-color: #ECFDF5; color: #047857;">
+                                            <i class="bi bi-cash-stack me-1"></i> Min. Rp {{ number_format($item->min_transaksi, 0, ',', '.') }}
+                                        </span>
+                                    @endif
+
+                                    @if($item->khusus_pelanggan_baru)
+                                        <span class="badge rounded-pill px-2 py-1" style="width: fit-content; background-color: #F3E8FF; color: #7E22CE;">
+                                            <i class="bi bi-person-plus-fill me-1"></i> Pelanggan Baru
+                                        </span>
+                                    @endif
+
+                                    @if($item->min_transaksi_selesai)
+                                        <span class="badge rounded-pill px-2 py-1" style="width: fit-content; background-color: #FCE7F3; color: #BE185D;">
+                                            <i class="bi bi-award-fill me-1"></i> Min. {{ $item->min_transaksi_selesai }}x Selesai
+                                        </span>
+                                    @endif
                                 </div>
                             </td>
                             <td>
@@ -150,11 +173,30 @@
                                             <div class="row g-3 mb-3">
                                                 <div class="col-6">
                                                     <label class="form-label fw-semibold">Minimal Berat (kg)</label>
-                                                    <input type="number" step="0.1" name="min_berat" class="form-control" value="{{ $item->min_berat }}" min="1" required>
+                                                    <input type="number" step="0.1" name="min_berat" class="form-control" value="{{ $item->min_berat }}" min="0">
+                                                    <div class="form-text" style="font-size: 11px;">Isi 0 jika tanpa minimal berat.</div>
                                                 </div>
                                                 <div class="col-6">
                                                     <label class="form-label fw-semibold">Kuota Pemakaian</label>
                                                     <input type="number" name="kuota" class="form-control" value="{{ $item->kuota }}" min="1" required>
+                                                </div>
+                                            </div>
+                                            <div class="row g-3 mb-3">
+                                                <div class="col-6">
+                                                    <label class="form-label fw-semibold">Min. Transaksi (Rp) <span class="text-muted fw-normal small">(Opsional)</span></label>
+                                                    <input type="number" name="min_transaksi" class="form-control" value="{{ $item->min_transaksi }}" min="0" placeholder="Contoh: 50000">
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label fw-semibold">Min. Selesai (x) <span class="text-muted fw-normal small">(Opsional)</span></label>
+                                                    <input type="number" name="min_transaksi_selesai" class="form-control" value="{{ $item->min_transaksi_selesai }}" min="0" placeholder="Contoh: 5">
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" name="khusus_pelanggan_baru" value="1" id="pelangganBaruEdit{{ $item->id }}" {{ $item->khusus_pelanggan_baru ? 'checked' : '' }}>
+                                                    <label class="form-check-label fw-semibold" for="pelangganBaruEdit{{ $item->id }}">
+                                                        Khusus Pelanggan Baru (Transaksi Pertama)
+                                                    </label>
                                                 </div>
                                             </div>
                                             <div class="row g-3 mb-3">
@@ -239,11 +281,30 @@
                     <div class="row g-3 mb-3">
                         <div class="col-6">
                             <label class="form-label fw-semibold">Minimal Berat (kg)</label>
-                            <input type="number" step="0.1" name="min_berat" class="form-control" value="3" min="1" required>
+                            <input type="number" step="0.1" name="min_berat" class="form-control" value="0" min="0">
+                            <div class="form-text" style="font-size: 11px;">Isi 0 jika tanpa minimal berat.</div>
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-semibold">Kuota Pemakaian</label>
                             <input type="number" name="kuota" class="form-control" value="50" min="1" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Min. Transaksi (Rp) <span class="text-muted fw-normal small">(Opsional)</span></label>
+                            <input type="number" name="min_transaksi" class="form-control" min="0" placeholder="Contoh: 50000">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Min. Selesai (x) <span class="text-muted fw-normal small">(Opsional)</span></label>
+                            <input type="number" name="min_transaksi_selesai" class="form-control" min="0" placeholder="Contoh: 5">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="khusus_pelanggan_baru" value="1" id="pelangganBaruTambah">
+                            <label class="form-check-label fw-semibold" for="pelangganBaruTambah">
+                                Khusus Pelanggan Baru (Transaksi Pertama)
+                            </label>
                         </div>
                     </div>
                     <div class="row g-3 mb-3">

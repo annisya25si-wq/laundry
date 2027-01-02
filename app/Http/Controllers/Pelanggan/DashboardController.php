@@ -89,24 +89,53 @@ class DashboardController extends Controller
                 }
             }
 
-            $minimalBerat = $voucher->min_berat ?? $voucher->minimal_berat ?? 1;
-            if ($request->jumlah < $minimalBerat) {
+            // 1. Cek Khusus Pelanggan Baru (ECLATBARU)
+            if ($voucher->khusus_pelanggan_baru) {
+                $pernahPesan = Pesanan::where('user_id', Auth::id())->exists();
+                if ($pernahPesan) {
+                    return back()->withInput()->withErrors([
+                        'kode_voucher' => "Voucher {$voucher->kode_voucher} khusus untuk pelanggan baru (transaksi pertama).",
+                    ]);
+                }
+            }
+
+            // 2. Cek Minimal Berat (hanya jika min_berat > 0)
+            $minimalBerat = $voucher->min_berat ?? $voucher->minimal_berat ?? 0;
+            if ($minimalBerat > 0 && $request->jumlah < $minimalBerat) {
                 return back()->withInput()->withErrors([
                     'kode_voucher' => "Voucher {$voucher->kode_voucher} hanya berlaku untuk pemesanan minimal {$minimalBerat} kg/item."
                 ]);
             }
 
-            if ($subtotal < ($voucher->minimal_transaksi ?? 0)) {
+            // 3. Cek Minimal Transaksi dalam Rupiah (KILAT10RB / HEMAT5K)
+            $minimalTransaksi = $voucher->min_transaksi ?? $voucher->minimal_transaksi ?? 0;
+            if ($minimalTransaksi > 0 && $subtotal < $minimalTransaksi) {
+                $kurang = number_format($minimalTransaksi - $subtotal, 0, ',', '.');
                 return back()->withInput()->withErrors([
-                    'kode_voucher' => 'Minimal transaksi untuk voucher ini adalah Rp ' . number_format($voucher->minimal_transaksi, 0, ',', '.')
+                    'kode_voucher' => 'Minimal transaksi untuk voucher ini adalah Rp ' . number_format($minimalTransaksi, 0, ',', '.') . ". Tambah Rp {$kurang} lagi."
                 ]);
+            }
+
+            // 4. Cek Loyalitas / Jumlah Transaksi Selesai (PELANGGANSETIA)
+            if ($voucher->min_transaksi_selesai) {
+                $jumlahSelesai = Pesanan::where('user_id', Auth::id())
+                    ->whereIn('status_pesanan', ['selesai', 'diambil'])
+                    ->count();
+
+                if ($jumlahSelesai < $voucher->min_transaksi_selesai) {
+                    return back()->withInput()->withErrors([
+                        'kode_voucher' => "Voucher khusus pelanggan setia (min. {$voucher->min_transaksi_selesai} transaksi selesai). Progres Anda saat ini: {$jumlahSelesai}/{$voucher->min_transaksi_selesai}."
+                    ]);
+                }
             }
 
             $voucherId = $voucher->id;
             if (($voucher->tipe_diskon ?? 'nominal') === 'persen') {
                 $diskon = ($subtotal * $voucher->nilai_diskon) / 100;
+                // Batasi maksimal diskon Rp 20.000
+                $diskon = min($diskon, 20000);
             } else {
-                $diskon = $voucher->nilai_diskon;
+                $diskon = min($voucher->nilai_diskon, $subtotal);
             }
         }
 
@@ -246,7 +275,14 @@ class DashboardController extends Controller
             ? $pesananTerakhir->detailPesanan->sum('jumlah')
             : null;
 
-        return view('pelanggan.voucher', compact('vouchers', 'beratCucianSaatIni'));
+        // Data tambahan untuk indikator di halaman Voucher Saya
+        $jumlahSelesai = Pesanan::where('user_id', Auth::id())
+            ->whereIn('status_pesanan', ['selesai', 'diambil'])
+            ->count();
+
+        $isPelangganBaru = !Pesanan::where('user_id', Auth::id())->exists();
+
+        return view('pelanggan.voucher', compact('vouchers', 'beratCucianSaatIni', 'jumlahSelesai', 'isPelangganBaru'));
     }
 
     public function klaimVoucher(Request $request)
